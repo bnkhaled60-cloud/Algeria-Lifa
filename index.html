@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Algeria Life</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,sans-serif}
+canvas{display:block}
+.hud{position:fixed;color:#fff;font-weight:bold;text-shadow:0 1px 3px #000;pointer-events:none}
+#money{top:10px;right:10px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:12px;font-size:15px}
+#clock{top:48px;right:10px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:12px;font-size:15px}
+#place{top:10px;left:10px;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:12px;font-size:14px}
+#speed{bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 16px;border-radius:14px;font-size:20px}
+#joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4)}
+#knob{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.55)}
+.pedal{position:fixed;right:18px;width:70px;height:90px;border-radius:14px;color:#fff;font-weight:bold;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+#gas{bottom:118px;background:rgba(40,170,60,.8)}
+#brake{bottom:18px;background:rgba(200,40,40,.8)}
+</style>
+</head>
+<body>
+<div class="hud" id="money">5,000,000 دج</div>
+<div class="hud" id="clock">18:30</div>
+<div class="hud" id="place">حيدرة، الجزائر العاصمة</div>
+<div class="hud" id="speed">0 km/h</div>
+<div id="joy"><div id="knob"></div></div>
+<div class="pedal" id="gas">بنزين</div>
+<div class="pedal" id="brake">فرامل</div>
+<script src="https://unpkg.com/three@0.128.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf4a460);
+scene.fog=new THREE.Fog(0xf4a460,60,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+scene.add(new THREE.HemisphereLight(0xffe0b0,0x555555,0.9));
+const sun=new THREE.DirectionalLight(0xffcc88,0.8);
+sun.position.set(-50,60,-30);
+scene.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshLambertMaterial({color:0x8a8f6a}));
+ground.rotation.x=-Math.PI/2;
+scene.add(ground);
+const roadMat=new THREE.MeshLambertMaterial({color:0x2b2b2b});
+const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+const GRID=80,ROAD=16;
+for(let i=-7;i<=7;i++){
+  const r1=new THREE.Mesh(new THREE.PlaneGeometry(ROAD,1200),roadMat);
+  r1.rotation.x=-Math.PI/2;r1.position.set(i*GRID,0.02,0);scene.add(r1);
+  const r2=new THREE.Mesh(new THREE.PlaneGeometry(1200,ROAD),roadMat);
+  r2.rotation.x=-Math.PI/2;r2.position.set(0,0.02,i*GRID);scene.add(r2);
+  const l1=new THREE.Mesh(new THREE.PlaneGeometry(0.5,1200),lineMat);
+  l1.rotation.x=-Math.PI/2;l1.position.set(i*GRID,0.04,0);scene.add(l1);
+  const l2=new THREE.Mesh(new THREE.PlaneGeometry(1200,0.5),lineMat);
+  l2.rotation.x=-Math.PI/2;l2.position.set(0,0.04,i*GRID);scene.add(l2);
+}
+
+function rnd(a,b){return a+Math.random()*(b-a)}
+const whiteMats=[0xf5f5f0,0xeeeeee,0xfaf3e6,0xe8e4d8].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const tankMat=new THREE.MeshLambertMaterial({color:0x3a6fb0});
+const balcMat=new THREE.MeshLambertMaterial({color:0x222222});
+const colliders=[];
+function building(x,z){
+  const w=rnd(20,32),d=rnd(20,32),floors=Math.floor(rnd(3,8)),h=floors*3.2;
+  const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),whiteMats[Math.floor(Math.random()*4)]);
+  b.position.set(x,h/2,z);scene.add(b);
+  const parapet=new THREE.Mesh(new THREE.BoxGeometry(w+1,1,d+1),whiteMats[0]);
+  parapet.position.set(x,h+0.5,z);scene.add(parapet);
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(1.3,1.3,2,10),tankMat);
+  tank.position.set(x+rnd(-w/4,w/4),h+2,z+rnd(-d/4,d/4));scene.add(tank);
+  for(let f=1;f<floors;f++){
+    const bal=new THREE.Mesh(new THREE.BoxGeometry(w*0.7,0.25,1.2),balcMat);
+    bal.position.set(x,f*3.2,z+d/2+0.6);scene.add(bal);
+  }
+  colliders.push({x:x,z:z,hw:w/2+1,hd:d/2+1});
+}
+function palm(x,z){
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.45,7,6),new THREE.MeshLambertMaterial({color:0x6b4a2b}));
+  t.position.set(x,3.5,z);scene.add(t);
+  for(let k=0;k<6;k++){
+    const leaf=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.1,4.5),new THREE.MeshLambertMaterial({color:0x2e7d32}));
+    leaf.position.set(x+Math.cos(k*1.05)*1.8,7.3,z+Math.sin(k*1.05)*1.8);
+    leaf.rotation.y=-k*1.05+Math.PI/2;leaf.rotation.x=0.4;scene.add(leaf);
+  }
+}
+for(let i=-6;i<=6;i++)for(let j=-6;j<=6;j++){
+  const cx=i*GRID+GRID/2,cz=j*GRID+GRID/2;
+  if(Math.abs(cx)<30&&Math.abs(cz)<30)continue;
+  building(cx-18,cz-18);building(cx+18,cz-18);building(cx-18,cz+18);building(cx+18,cz+18);
+  palm(cx,cz-ROAD/2-4);palm(cx,cz+ROAD/2+4);
+}
+
+const car=new THREE.Group();
+const bodyMat=new THREE.MeshLambertMaterial({color:0x14213d});
+const body=new THREE.Mesh(new THREE.BoxGeometry(2,0.7,4.2),bodyMat);
+body.position.y=0.65;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,0.65,2.2),new THREE.MeshLambertMaterial({color:0x0b132b}));
+cabin.position.set(0,1.25,-0.2);car.add(cabin);
+const wheelGeo=new THREE.CylinderGeometry(0.38,0.38,0.3,14);
+const wheelMat=new THREE.MeshLambertMaterial({color:0x111111});
+[[-1,1.3],[1,1.3],[-1,-1.3],[1,-1.3]].forEach(p=>{
+  const w=new THREE.Mesh(wheelGeo,wheelMat);
+  w.rotation.z=Math.PI/2;w.position.set(p[0],0.38,p[1]);car.add(w);
+});
+const plate=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.18,0.05),new THREE.MeshBasicMaterial({color:0xf2c200}));
+plate.position.set(0,0.55,2.12);car.add(plate);
+const tail=new THREE.MeshBasicMaterial({color:0xff2222});
+[-0.7,0.7].forEach(x=>{
+  const t=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.15,0.05),tail);
+  t.position.set(x,0.8,2.12);car.add(t);
+});
+car.position.set(0,0,0);
+scene.add(car);
+
+const state={speed:0,angle:Math.PI,steer:0};
+const MAX_SPEED=45,ACCEL=22,BRAKE=40,FRICTION=8;
+let gasOn=false,brakeOn=false,joyX=0;
+
+const joy=document.getElementById('joy'),knob=document.getElementById('knob');
+let joyId=null;
+function moveKnob(t){
+  const r=joy.getBoundingClientRect();
+  let dx=t.clientX-(r.left+r.width/2);
+  const lim=r.width/2-25;
+  dx=Math.max(-lim,Math.min(lim,dx));
+  knob.style.left=(40+dx)+'px';
+  joyX=dx/lim;
+}
+joy.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;moveKnob(e.changedTouches[0])},{passive:false});
+joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joyId)moveKnob(t)},{passive:false});
+function endJoy(e){for(const t of e.changedTouches)if(t.identifier===joyId){joyId=null;joyX=0;knob.style.left='40px'}}
+joy.addEventListener('touchend',endJoy);
+joy.addEventListener('touchcancel',endJoy);
+
+function bindBtn(id,on,off){
+  const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();on()},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();off()},{passive:false});
+  el.addEventListener('touchcancel',off);
+  el.addEventListener('mousedown',on);
+  el.addEventListener('mouseup',off);
+}
+bindBtn('gas',()=>gasOn=true,()=>gasOn=false);
+bindBtn('brake',()=>brakeOn=true,()=>brakeOn=false);
+
+addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'||e.key==='w')gasOn=true;
+  if(e.key==='ArrowDown'||e.key==='s')brakeOn=true;
+  if(e.key==='ArrowLeft'||e.key==='a')joyX=-1;
+  if(e.key==='ArrowRight'||e.key==='d')joyX=1;
+});
+addEventListener('keyup',e=>{
+  if(e.key==='ArrowUp'||e.key==='w')gasOn=false;
+  if(e.key==='ArrowDown'||e.key==='s')brakeOn=false;
+  if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))joyX=0;
+});
+
+function hitsBuilding(x,z){
+  for(const c of colliders){
+    if(Math.abs(x-c.x)<c.hw+1&&Math.abs(z-c.z)<c.hd+1)return true;
+  }
+  return false;
+}
+function update(dt){
+  if(gasOn)state.speed+=ACCEL*dt;
+  else if(!brakeOn){
+    if(state.speed>0)state.speed=Math.max(0,state.speed-FRICTION*dt);
+    else state.speed=Math.min(0,state.speed+FRICTION*dt);
+  }
+  if(brakeOn){
+    if(state.speed>0)state.speed=Math.max(0,state.speed-BRAKE*dt);
+    else state.speed=Math.max(-12,state.speed-ACCEL*0.5*dt);
+  }
+  state.speed=Math.max(-12,Math.min(MAX_SPEED,state.speed));
+  const steerPower=Math.min(1,Math.abs(state.speed)/8);
+  state.angle-=joyX*1.8*steerPower*dt*(state.speed>=0?1:-1);
+  const nx=car.position.x+Math.sin(state.angle)*state.speed*dt;
+  const nz=car.position.z+Math.cos(state.angle)*state.speed*dt;
+  if(hitsBuilding(nx,nz)){state.speed*=-0.3}
+  else{car.position.x=nx;car.position.z=nz}
+  car.rotation.y=state.angle+Math.PI;
+  car.rotation.z=-joyX*0.03*Math.min(1,state.speed/20);
+}
+
+function updateCamera(){
+  const back=9,height=4.2;
+  const tx=car.position.x-Math.sin(state.angle)*back;
+  const tz=car.position.z-Math.cos(state.angle)*back;
+  camera.position.x+=(tx-camera.position.x)*0.12;
+  camera.position.z+=(tz-camera.position.z)*0.12;
+  camera.position.y=height;
+  camera.lookAt(car.position.x+Math.sin(state.angle)*6,1.5,car.position.z+Math.cos(state.angle)*6);
+}
+
+const speedEl=document.getElementById('speed'),clockEl=document.getElementById('clock');
+let gameMinutes=18*60+30;
+function updateHud(dt){
+  speedEl.textContent=Math.round(Math.abs(state.speed)*3.6)+' km/h';
+  gameMinutes+=dt*2;
+  const h=Math.floor(gameMinutes/60)%24,m=Math.floor(gameMinutes%60);
+  clockEl.textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  const night=(h>=20||h<5);
+  const sky=night?0x0b1026:(h>=17?0xf4a460:0x87ceeb);
+  scene.background.setHex(sky);scene.fog.color.setHex(sky);
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  update(dt);updateCamera();updateHud(dt);
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+camera.position.set(0,4.2,-9);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
