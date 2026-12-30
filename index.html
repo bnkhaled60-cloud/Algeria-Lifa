@@ -1,0 +1,2910 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><style>@layer robin-canvas-defaults{:where(canvas,button,button *,[role="button"],[role="button"] *,[role="slider"],[role="slider"] *,[role="switch"],[role="switch"] *,[role="tab"],[role="tab"] *,input[type="button"],input[type="submit"],input[type="reset"]){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}:where(button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]){touch-action:manipulation}input:not([type="button"]):not([type="submit"]):not([type="reset"]),textarea,[contenteditable]:not([contenteditable="false"]),[contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}}</style><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حياة في الجزائر — لعبة محاكاة واقعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            dzGreen: '#006233',
+            dzGreenLight: '#0b874b',
+            dzRed: '#D21034',
+            sand: '#f7f4ed',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f3f5f4;
+      color: #13221b;
+      overflow-x: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .stat-fill {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .plate-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-32{max-height:8rem}.max-h-64{max-height:16rem}.max-h-72{max-height:18rem}.max-h-\[90vh\]{max-height:90vh}.min-h-\[220px\]{min-height:220px}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-dzGreen\/30{border-color:rgb(0 98 51 / 0.3)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-black\/20{background-color:rgb(0 0 0 / 0.2)}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-dzGreen{--tw-bg-opacity:1;background-color:rgb(0 98 51 / var(--tw-bg-opacity, 1))}.bg-dzRed{--tw-bg-opacity:1;background-color:rgb(210 16 52 / var(--tw-bg-opacity, 1))}.bg-dzRed\/90{background-color:rgb(210 16 52 / 0.9)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-sand{--tw-bg-opacity:1;background-color:rgb(247 244 237 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.from-dzGreen{--tw-gradient-from:#006233 var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 98 51 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-dzGreenLight{--tw-gradient-to:rgb(11 135 75 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0b874b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-800{--tw-gradient-to:#065f46 var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pl-1{padding-left:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-dzGreen{--tw-text-opacity:1;color:rgb(0 98 51 / var(--tw-text-opacity, 1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-60{opacity:0.6}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-dzGreenLight:hover{--tw-bg-opacity:1;background-color:rgb(11 135 75 / var(--tw-bg-opacity, 1))}.hover\:bg-dzRed:hover{--tw-bg-opacity:1;background-color:rgb(210 16 52 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-dzGreen:focus{--tw-border-opacity:1;border-color:rgb(0 98 51 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-auto{align-self:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-end{justify-content:flex-end}}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mt-0\.5{margin-top:0.125rem}.mt-1\.5{margin-top:0.375rem}.mt-2\.5{margin-top:0.625rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-11{height:2.75rem}.h-12{height:3rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-9{height:2.25rem}.h-full{height:100%}.max-h-32{max-height:8rem}.max-h-64{max-height:16rem}.max-h-72{max-height:18rem}.max-h-\[90vh\]{max-height:90vh}.min-h-\[220px\]{min-height:220px}.min-h-screen{min-height:100vh}.w-11{width:2.75rem}.w-12{width:3rem}.w-14{width:3.5rem}.w-9{width:2.25rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-7xl{max-width:80rem}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-3\.5{gap:0.875rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.self-start{align-self:flex-start}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200\/70{border-color:rgb(253 230 138 / 0.7)}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-dzGreen\/30{border-color:rgb(0 98 51 / 0.3)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-emerald-200\/80{border-color:rgb(167 243 208 / 0.8)}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-black\/20{background-color:rgb(0 0 0 / 0.2)}.bg-black\/55{background-color:rgb(0 0 0 / 0.55)}.bg-dzGreen{--tw-bg-opacity:1;background-color:rgb(0 98 51 / var(--tw-bg-opacity, 1))}.bg-dzRed{--tw-bg-opacity:1;background-color:rgb(210 16 52 / var(--tw-bg-opacity, 1))}.bg-dzRed\/90{background-color:rgb(210 16 52 / 0.9)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-50\/70{background-color:rgb(236 253 245 / 0.7)}.bg-purple-600{--tw-bg-opacity:1;background-color:rgb(147 51 234 / var(--tw-bg-opacity, 1))}.bg-sand{--tw-bg-opacity:1;background-color:rgb(247 244 237 / var(--tw-bg-opacity, 1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/90{background-color:rgb(255 255 255 / 0.9)}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.from-dzGreen{--tw-gradient-from:#006233 var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 98 51 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-dzGreenLight{--tw-gradient-to:rgb(11 135 75 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0b874b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-emerald-800{--tw-gradient-to:#065f46 var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.pb-3{padding-bottom:0.75rem}.pb-4{padding-bottom:1rem}.pl-1{padding-left:0.25rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-dzGreen{--tw-text-opacity:1;color:rgb(0 98 51 / var(--tw-text-opacity, 1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-sky-600{--tw-text-opacity:1;color:rgb(2 132 199 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-60{opacity:0.6}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-dzGreenLight:hover{--tw-bg-opacity:1;background-color:rgb(11 135 75 / var(--tw-bg-opacity, 1))}.hover\:bg-dzRed:hover{--tw-bg-opacity:1;background-color:rgb(210 16 52 / var(--tw-bg-opacity, 1))}.hover\:bg-red-700:hover{--tw-bg-opacity:1;background-color:rgb(185 28 28 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.focus\:border-dzGreen:focus{--tw-border-opacity:1;border-color:rgb(0 98 51 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:self-auto{align-self:auto}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:inline{display:inline}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:grid-cols-8{grid-template-columns:repeat(8, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-end{justify-content:flex-end}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- الشريط العلوي -->
+  <header class="bg-gradient-to-l from-dzGreen via-dzGreenLight to-emerald-800 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="headerAvatar" class="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-2xl shadow-inner">
+          🧑🏽‍💼
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerCharTitle" class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">حياة في الجزائر</h1>
+            <span id="seasonBadge" class="text-[11px] bg-white/15 border border-white/20 px-2 py-0.5 rounded-full font-bold">🌿 الربيع</span>
+          </div>
+          <p id="headerWilayaSub" class="text-xs text-emerald-100">16 الجزائر • محاكاة الحياة والولايات والسيارات</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 bg-black/20 px-3.5 py-1.5 rounded-2xl border border-white/15 text-xs sm:text-sm font-bold">
+        <span id="dayBadge">اليوم 1</span>
+        <span class="opacity-60">•</span>
+        <span id="periodBadge" class="flex items-center gap-1">🌅 الصباح</span>
+        <span class="opacity-60 hidden sm:inline">•</span>
+        <span id="wilayaBadge" class="hidden sm:inline text-emerald-200">📍 16 الجزائر</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="openCharModalBtn" type="button" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/20" title="تخصيص الشخصية الرئيسية">
+          <span>🪪</span>
+          <span class="hidden md:inline">الشخصية</span>
+        </button>
+        <button id="openGistBtn" type="button" class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-xs sm:text-sm font-bold flex items-center gap-1.5 border border-white/20" title="عرض كود اللعبة لنسخه في GitHub Gist">
+          <span>📋</span>
+          <span>كود Gist</span>
+        </button>
+        <button id="resetGameBtn" type="button" class="px-3 py-2 rounded-xl bg-dzRed/90 hover:bg-dzRed active:scale-95 transition text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow" title="بدء حياة جديدة">
+          <span>🔄</span>
+          <span class="hidden sm:inline">حياة جديدة</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 space-y-5">
+
+    <!-- بطاقة ملخص الشخصية الرئيسية والسكن الحالي -->
+    <section aria-label="ملخص الشخصية الرئيسية" class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="heroAvatarBox" class="w-14 h-14 rounded-2xl bg-emerald-50 border-2 border-dzGreen/30 flex items-center justify-center text-3xl shrink-0">
+          🧑🏽‍💼
+        </div>
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 id="heroFullName" class="text-base sm:text-lg font-extrabold text-slate-900">أمين «الذيب» • 26 سنة</h2>
+            <span id="heroOccupationBadge" class="text-xs font-bold bg-emerald-50 text-dzGreen border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              💼 عامل حر وخدمات
+            </span>
+            <span id="heroHometownBadge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
+              الأصل: 16 الجزائر
+            </span>
+          </div>
+          <p id="heroBioText" class="text-xs text-slate-600 leading-relaxed">
+            شاب طموح يحب التنقل بين الولايات واكتشاف الفرص التجارية وتكوين علاقات طيبة.
+          </p>
+          <div id="heroTraitsRow" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 lg:justify-end shrink-0">
+        <div class="bg-sand border border-amber-200/80 rounded-2xl px-3.5 py-2 text-xs">
+          <div class="text-slate-500 font-semibold">🏠 السكن الحالي</div>
+          <div id="currentHomeSummary" class="font-extrabold text-slate-800 mt-0.5">سكن في حي شعبي (إيجار)</div>
+        </div>
+        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl px-3.5 py-2 text-xs">
+          <div class="text-slate-500 font-semibold">🏆 الإنجازات</div>
+          <div id="achievementsSummaryCount" class="font-extrabold text-dzGreen mt-0.5">0 / 10 مكتملة</div>
+        </div>
+        <button id="editHeroInlineBtn" type="button" class="px-3.5 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">
+          ✏️ تعديل الشخصية
+        </button>
+      </div>
+    </section>
+
+    <!-- المؤشرات الأساسية الأربعة -->
+    <section aria-label="المؤشرات الأساسية" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold text-slate-600 flex items-center gap-1.5">
+            <span>💰</span> المال
+          </span>
+          <span id="moneyVal" class="text-base sm:text-lg font-extrabold text-dzGreen">750,000 دج</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="moneyBar" class="stat-fill h-full bg-dzGreen rounded-full" style="width: 30%"></div>
+        </div>
+        <p id="moneyHint" class="text-[11px] text-slate-500 mt-1.5">ميزانية يومية معقولة</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold text-slate-600 flex items-center gap-1.5">
+            <span>⚡</span> الطاقة
+          </span>
+          <span id="energyVal" class="text-base sm:text-lg font-extrabold text-amber-600">85%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="energyBar" class="stat-fill h-full bg-amber-500 rounded-full" style="width: 85%"></div>
+        </div>
+        <p id="energyHint" class="text-[11px] text-slate-500 mt-1.5">جاهز للعمل والتنقل</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold text-slate-600 flex items-center gap-1.5">
+            <span>😊</span> الشبع والمزاج
+          </span>
+          <span id="moodVal" class="text-base sm:text-lg font-extrabold text-sky-600">75%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="moodBar" class="stat-fill h-full bg-sky-500 rounded-full" style="width: 75%"></div>
+        </div>
+        <p id="moodHint" class="text-[11px] text-slate-500 mt-1.5">نفسية مرتاحة ومبتسمة</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-sm font-bold text-slate-600 flex items-center gap-1.5">
+            <span>🌟</span> الراحة والسمعة
+          </span>
+          <span id="repVal" class="text-base sm:text-lg font-extrabold text-purple-600">20%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="repBar" class="stat-fill h-full bg-purple-600 rounded-full" style="width: 20%"></div>
+        </div>
+        <p id="repHint" class="text-[11px] text-slate-500 mt-1.5">معروف بين الجيران والزبائن</p>
+      </div>
+    </section>
+
+    <!-- شريط تنبيه فوري -->
+    <div id="statusBanner" class="hidden rounded-2xl px-4 py-3 text-sm font-semibold border transition-all"></div>
+
+    <!-- التخطيط الرئيسي -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+
+      <!-- العمود الأيمن -->
+      <section class="lg:col-span-2 bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-800">وجهتك، ولايتك، سكنك، ومشاريعك</h2>
+            <p class="text-xs text-slate-500">تنقّل بين الأحياء، سافر بين الولايات، استقر في سكن أفضل، وأدِر مشاريعك وسيارتك</p>
+          </div>
+          <span id="saveIndicator" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full font-semibold self-start sm:self-auto">
+            ✓ محفوظ تلقائياً
+          </span>
+        </div>
+
+        <!-- تبويبات الأقسام -->
+        <div role="tablist" aria-label="أقسام الحياة والمدينة" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
+          <button role="tab" data-loc="home" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🏠</span>
+            <span>المنزل</span>
+          </button>
+
+          <button role="tab" data-loc="work" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">💼</span>
+            <span>العمل</span>
+          </button>
+
+          <button role="tab" data-loc="cafe" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">☕</span>
+            <span>المقهى والحي</span>
+          </button>
+
+          <button role="tab" data-loc="market" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🛒</span>
+            <span>السوق</span>
+          </button>
+
+          <button role="tab" data-loc="housing" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🏘️</span>
+            <span>السكن</span>
+          </button>
+
+          <button role="tab" data-loc="ventures" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🏪</span>
+            <span>المشاريع</span>
+          </button>
+
+          <button role="tab" data-loc="wilayas" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🗺️</span>
+            <span>الولايات</span>
+          </button>
+
+          <button role="tab" data-loc="cars" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🚗</span>
+            <span>السيارات</span>
+          </button>
+
+          <button role="tab" data-loc="souk" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🧺</span>
+            <span>الأسواق الشعبية</span>
+          </button>
+
+          <button role="tab" data-loc="vacations" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">🏖️</span>
+            <span>العطل والرحلات</span>
+          </button>
+
+          <button role="tab" data-loc="decisions" type="button" class="loc-tab p-2.5 rounded-2xl border-2 text-center font-bold text-xs transition flex flex-col items-center gap-1">
+            <span class="text-xl">📊</span>
+            <span>القرارات والترقيات</span>
+          </button>
+        </div>
+
+        <!-- رأس القسم الحالي -->
+        <div id="locationHeader" class="rounded-2xl bg-sand p-4 border border-amber-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div class="flex items-start gap-3.5">
+            <div id="locationIcon" class="text-3xl bg-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-xs shrink-0">🏠</div>
+            <div>
+              <h3 id="locationTitle" class="font-extrabold text-base text-slate-800">المنزل</h3>
+              <p id="locationDesc" class="text-xs sm:text-sm text-slate-600 mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+          <div id="wilayaMetaBox" class="bg-white/90 border border-amber-200/80 rounded-2xl px-3.5 py-2 text-xs shrink-0 space-y-0.5"></div>
+        </div>
+
+        <!-- محتوى القسم الديناميكي -->
+        <div id="dynamicSectionContent" class="space-y-4"></div>
+
+        <!-- زر تمضية الوقت -->
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-xs text-slate-500">تريد الانتقال مباشرة إلى الفترة القادمة؟</span>
+          <button id="advancePeriodBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ⏳ تمضية الوقت للفترة التالية
+          </button>
+        </div>
+      </section>
+
+      <!-- العمود الأيسر -->
+      <aside class="space-y-5">
+
+        <!-- السيارة النشطة -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span>🚘</span>
+              <span>سيارتي الحالية</span>
+            </h2>
+            <button id="quickGoCarsBtn" type="button" class="text-xs font-bold text-dzGreen hover:underline">
+              إدارة السيارات ←
+            </button>
+          </div>
+          <div id="activeCarWidget"></div>
+        </section>
+
+        <!-- المقتنيات -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <h2 class="text-base font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+            <span>🎒</span>
+            <span>مقتنياتك اليومية</span>
+          </h2>
+          <div id="inventoryBox" class="grid grid-cols-2 gap-2.5 text-xs"></div>
+          <div id="soukGoodsBox" class="mt-2.5 pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]"></div>
+        </section>
+
+        <!-- العلاقات والمهارات -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3.5">
+          <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+            <span>🤝</span>
+            <span>العلاقات والمهارات</span>
+          </h2>
+          <div id="relationshipsBox" class="space-y-2 text-xs"></div>
+          <div id="skillsBox" class="pt-2 border-t border-slate-100 grid grid-cols-3 gap-2 text-center text-xs"></div>
+        </section>
+
+        <!-- الإنجازات والأهداف -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span>🏆</span>
+              <span>الإنجازات والأهداف</span>
+            </h2>
+            <span id="achBadgeCount" class="text-[11px] bg-emerald-50 text-dzGreen border border-emerald-200 px-2.5 py-0.5 rounded-full font-extrabold">0/10</span>
+          </div>
+          <div id="achievementsBox" class="custom-scroll space-y-2 max-h-64 overflow-y-auto pl-1"></div>
+        </section>
+
+        <!-- سجل اليوميات -->
+        <section class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span>📜</span>
+              <span>سجل اليوميات</span>
+            </h2>
+            <span id="logCount" class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">0 سجل</span>
+          </div>
+          <div id="logFeed" class="custom-scroll space-y-2.5 max-h-72 overflow-y-auto pl-1"></div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- نافذة الأحداث العشوائية والموسمية -->
+  <div id="eventModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span id="eventBadgeLabel" class="inline-flex items-center gap-1.5 text-xs font-extrabold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+          <span>🎲</span> حدث طارئ في اليوم
+        </span>
+        <span id="eventTag" class="text-xs text-slate-400 font-semibold">الجزائر</span>
+      </div>
+      <h3 id="eventTitle" class="text-lg sm:text-xl font-extrabold text-slate-900"></h3>
+      <p id="eventDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div id="eventChoices" class="space-y-2.5 pt-1"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تخصيص الشخصية الرئيسية -->
+  <div id="charModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto custom-scroll">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">ملف الشخصية الرئيسية وتخصيصها</h3>
+          <p class="text-xs text-slate-500 mt-0.5">اختر شخصية جاهزة أو عدّل اسمك ولقبك وعمرك وسماتك ومذكراتك</p>
+        </div>
+        <button id="closeCharModalBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold text-slate-700">شخصيات جاهزة مقترحة:</div>
+        <div id="charPresetsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <form id="charForm" class="space-y-3.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الأول</label>
+            <input id="charNameInput" type="text" required="" maxlength="24" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:border-dzGreen">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اللقب أو الكنية</label>
+            <input id="charNickInput" type="text" maxlength="24" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:border-dzGreen">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">العمر</label>
+            <input id="charAgeInput" type="number" min="18" max="75" required="" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:border-dzGreen">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الرمز التعبيري للشخصية</label>
+            <div id="avatarChoices" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">السمة الشخصية المؤثرة</label>
+            <select id="charTraitSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold bg-white focus:outline-none focus:border-dzGreen">
+              <option value="entrepreneur">تاجر ومبادر (+15% دخل العمل والمشاريع)</option>
+              <option value="social">اجتماعي ومحبوب (+25% كسب السمعة والعلاقات)</option>
+              <option value="traveler">رحّالة وخبير طرق (-20% استهلاك الوقود وتعب السفر)</option>
+              <option value="economical">مدبّر وحكيم (-15% تكاليف المعيشة والصيانة)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">نبذة قصيرة عن الشخصية</label>
+          <textarea id="charBioInput" rows="2" maxlength="160" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-dzGreen"></textarea>
+        </div>
+
+        <div class="bg-sand border border-amber-200/80 rounded-2xl p-3 space-y-1.5">
+          <div class="text-xs font-extrabold text-slate-800">📖 مذكرات الشخصية الرئيسية:</div>
+          <div id="charDiaryList" class="space-y-1 text-xs text-slate-700 max-h-32 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" id="cancelCharModalBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold">
+            إغلاق
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-dzGreen hover:bg-dzGreenLight text-white text-xs sm:text-sm font-extrabold shadow">
+            ✓ حفظ بيانات الشخصية
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة كود GitHub Gist -->
+  <div id="gistModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">نسخ الكود إلى GitHub Gist</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            سمِّ الملف <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-dzGreen">index.html</code> والصق الكود الكامل أدناه
+          </p>
+        </div>
+        <button id="closeGistBtn" type="button" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-900 leading-relaxed">
+        <strong>خطوات سريعة:</strong> اضغط على «نسخ الكود بالكامل»، ثم في صفحة GitHub Gist اكتب الوصف، واجعل اسم الملف <span class="font-bold">index.html</span>، والصق المحتوى في خانة الكتابة.
+      </div>
+
+      <textarea id="sourceCodeArea" readonly="" dir="ltr" class="w-full flex-1 min-h-[220px] rounded-2xl bg-slate-900 text-emerald-300 p-3.5 text-xs font-mono leading-relaxed border border-slate-700 focus:outline-none"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span id="copyStatus" class="text-xs font-bold text-dzGreen"></span>
+        <div class="flex items-center gap-2">
+          <button id="copySourceBtn" type="button" class="px-4 py-2.5 rounded-xl bg-dzGreen hover:bg-dzGreenLight text-white text-sm font-bold shadow transition">
+            📋 نسخ الكود بالكامل
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد إعادة البدء -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">بدء حياة جديدة؟</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        سيتم تصفير اليوم والمال والطاقة والمزاج والسمعة والبدء من اليوم الأول في الجزائر. هل أنت متأكد؟
+      </p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">
+          إلغاء
+        </button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-dzRed hover:bg-red-700 text-white text-sm font-bold">
+          نعم، ابدأ من جديد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'algeria_life_sim_state_v3';
+
+    const PERIODS = [
+      { id: 'morning', label: 'الصباح', icon: '🌅' },
+      { id: 'noon', label: 'الظهر', icon: '☀️' },
+      { id: 'evening', label: 'المساء', icon: '🌇' },
+      { id: 'night', label: 'الليل', icon: '🌙' }
+    ];
+
+    const SEASONS = [
+      { id: 'spring', label: 'الربيع', icon: '🌿', note: 'أجواء معتدلة ونشاط تجاري واجتماعي متوازن' },
+      { id: 'summer', label: 'الصيف', icon: '☀️', note: 'حركة سفر ونزهات وسهرات عالية، وارتفاع طفيف في تكلفة التبريد' },
+      { id: 'autumn', label: 'الخريف', icon: '🍂', note: 'بداية الموسم الدراسي والنشاط الاقتصادي والأسواق' },
+      { id: 'winter', label: 'الشتاء', icon: '🌧️', note: 'نسمات باردة وأمطار في الشمال؛ زيادة في احتياج الدفء والراحة' }
+    ];
+
+    const CHARACTER_PRESETS = [
+      {
+        id: 'amine',
+        name: 'أمين',
+        nickname: 'الذيب',
+        age: 26,
+        avatar: '🧑🏽‍💼',
+        hometown: '16',
+        occupation: 'مبادر وخدمات لوجستية',
+        trait: 'entrepreneur',
+        bio: 'شاب طموح من العاصمة يحب اقتناص الفرص التجارية والتنقل بين الولايات لتطوير مشاريعه.'
+      },
+      {
+        id: 'yasmine',
+        name: 'ياسمين',
+        nickname: 'نجمة الحي',
+        age: 24,
+        avatar: '👩🏽‍🎨',
+        hometown: '31',
+        occupation: 'تصميم ومشاريع إبداعية',
+        trait: 'social',
+        bio: 'مبدعة اجتماعية من وهران، تملك حضوراً محبباً بين الناس وتبني علاقات قوية بسهولة.'
+      },
+      {
+        id: 'sofiane',
+        name: 'سفيان',
+        nickname: 'ابن الطريق',
+        age: 29,
+        avatar: '🧔🏽‍♂️',
+        hometown: '25',
+        occupation: 'نقل ورحلات بين الولايات',
+        trait: 'traveler',
+        bio: 'عارف بمسالك الشرق والغرب والجنوب، يحسن قيادة السيارات لمسافات طويلة بأقل تكلفة.'
+      }
+    ];
+
+    const AVATAR_OPTIONS = ['🧑🏽‍💼', '👩🏽‍🎨', '🧔🏽‍♂️', '👨🏽‍🔧', '👩🏽‍💻', '🧕🏽', '🧑🏽‍🚀', '👨🏽‍🍳'];
+
+    const TRAIT_INFO = {
+      entrepreneur: {
+        label: '💼 تاجر ومبادر',
+        badgeClass: 'bg-amber-50 text-amber-800 border-amber-200'
+      },
+      social: {
+        label: '🤝 اجتماعي ومحبوب',
+        badgeClass: 'bg-sky-50 text-sky-800 border-sky-200'
+      },
+      traveler: {
+        label: '🛣️ رحّالة وخبير طرق',
+        badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      },
+      economical: {
+        label: '🧮 مدبّر وحكيم',
+        badgeClass: 'bg-purple-50 text-purple-800 border-purple-200'
+      }
+    };
+
+    const WILAYAS = {
+      '16': {
+        code: '16',
+        name: 'الجزائر',
+        region: 'الشمال والوسط',
+        weather: 'معتدل نسيم البحر',
+        livingMult: 1.15,
+        payMult: 1.2,
+        localJob: 'مهمة خدمات وتوصيل في العاصمة',
+        localPay: 2600,
+        desc: 'العاصمة النابضة بالحركة والفرص، تكلفة المعيشة أعلى قليلاً لكن فرص العمل والخدمات نشطة.'
+      },
+      '31': {
+        code: '31',
+        name: 'وهران',
+        region: 'الغرب الجزائري',
+        weather: 'مشمس ونسيم متوسطي',
+        livingMult: 1.05,
+        payMult: 1.1,
+        localJob: 'تنسيق شحن ومرافق في وهران',
+        localPay: 2300,
+        desc: 'الباهية؛ مدينة ساحلية حيوية تشتهر بحركة التجارة والسهرات والأنشطة المتنوعة.'
+      },
+      '25': {
+        code: '25',
+        name: 'قسنطينة',
+        region: 'الشرق الجزائري',
+        weather: 'منعش وجسور معلّقة',
+        livingMult: 1.0,
+        payMult: 1.05,
+        localJob: 'إدارة ورشة وخدمات في قسنطينة',
+        localPay: 2150,
+        desc: 'مدينة الجسور المعلقة؛ طابع أصيل، حركة طلابية وتجارية، وأجواء مميزة.'
+      },
+      '19': {
+        code: '19',
+        name: 'سطيف',
+        region: 'الهضاب العليا الشرقية',
+        weather: 'هواء نقي وبارد نسبياً',
+        livingMult: 0.95,
+        payMult: 1.08,
+        localJob: 'تجارة محلية وتوزيع في سطيف',
+        localPay: 2250,
+        desc: 'عاصمة الهضاب العليا؛ مركز تجاري نشط وأسعار معيشة متوازنة وفرص جيدة.'
+      },
+      '23': {
+        code: '23',
+        name: 'عنابة',
+        region: 'الشرق الساحلي',
+        weather: 'رطب ومعتدل قرب الساحل',
+        livingMult: 1.02,
+        payMult: 1.06,
+        localJob: 'أعمال لوجستية ومينائية في عنابة',
+        localPay: 2200,
+        desc: 'جوهرة الشرق؛ تجمع بين البحر والصناعة والنشاط التجاري اليومي.'
+      },
+      '06': {
+        code: '06',
+        name: 'بجاية',
+        region: 'القبائل والساحل',
+        weather: 'خضرة وجبال وبحر',
+        livingMult: 1.0,
+        payMult: 1.02,
+        localJob: 'خدمات سياحية ومحلية في بجاية',
+        localPay: 2050,
+        desc: 'تجمع بين الجبال والبحر والضيافة، مثالية للنزهات وتجديد المزاج.'
+      },
+      '09': {
+        code: '09',
+        name: 'البليدة',
+        region: 'متيجة والشمال',
+        weather: 'ربيعي وبساتين الورد',
+        livingMult: 1.0,
+        payMult: 1.05,
+        localJob: 'توزيع منتجات فلاحية في البليدة',
+        localPay: 2100,
+        desc: 'مدينة الورود قرب العاصمة؛ قريبة وسهلة التنقل وتزخر بالنشاط اليومي.'
+      },
+      '13': {
+        code: '13',
+        name: 'تلمسان',
+        region: 'الغرب الأقصى',
+        weather: 'لطيف وعريق',
+        livingMult: 0.94,
+        payMult: 0.98,
+        localJob: 'حرف وصناعات تقليدية في تلمسان',
+        localPay: 1950,
+        desc: 'لؤلؤة المغرب العربي؛ هدوء وتاريخ وحياة مستقرة بتكلفة مناسبة.'
+      },
+      '14': {
+        code: '14',
+        name: 'تيارت',
+        region: 'الهضاب الغربية',
+        weather: 'هواء مرتفع ومنعش',
+        livingMult: 0.92,
+        payMult: 0.99,
+        localJob: 'خدمات فلاحية ونقل في تيارت',
+        localPay: 1980,
+        desc: 'مدينة المرتفعات والخيول؛ هدوء وطابع ريفي وحضري متوازن.'
+      },
+      '18': {
+        code: '18',
+        name: 'جيجل',
+        region: 'الساحل الشرقي',
+        weather: 'غابات وكورنيش بحري',
+        livingMult: 0.97,
+        payMult: 1.01,
+        localJob: 'مرافق وخدمات موسمية في جيجل',
+        localPay: 2020,
+        desc: 'مناظر طبيعية خلابة تجمع بين الغابات والبحر والهدوء.'
+      },
+      '29': {
+        code: '29',
+        name: 'معسكر',
+        region: 'الغرب الجزائري',
+        weather: 'معتدل وأراضٍ خصبة',
+        livingMult: 0.93,
+        payMult: 1.0,
+        localJob: 'تجارة وتوزيع محلي في معسكر',
+        localPay: 2000,
+        desc: 'مدينة تاريخية ذات طابع أصيل وحركة تجارية محلية مستقرة.'
+      },
+      '30': {
+        code: '30',
+        name: 'ورقلة',
+        region: 'الجنوب الشرقي',
+        weather: 'صحراوي مشمس ودافئ',
+        livingMult: 1.03,
+        payMult: 1.18,
+        localJob: 'خدمات لوجستية وطرق في ورقلة',
+        localPay: 2550,
+        desc: 'عاصمة الواحات والنشاط الاقتصادي الجنوبي؛ فرص دخل مجزية ومسافات واسعة.'
+      },
+      '07': {
+        code: '07',
+        name: 'بسكرة',
+        region: 'بوابة الصحراء',
+        weather: 'دافئ ومشمس أغلب السنة',
+        livingMult: 0.9,
+        payMult: 0.96,
+        localJob: 'تجارة تمور ومنتجات محلية في بسكرة',
+        localPay: 1900,
+        desc: 'عروس الزيبان؛ دفء الشمس وحسن الاستقبال وتكلفة يومية مريحة.'
+      },
+      '03': {
+        code: '03',
+        name: 'الأغواط',
+        region: 'الهضاب والجنوب',
+        weather: 'صافٍ وجاف معتدل',
+        livingMult: 0.92,
+        payMult: 1.0,
+        localJob: 'نقل ومشاريع محلية في الأغواط',
+        localPay: 2000,
+        desc: 'مدينة على أبواب الصحراء بطابع هادئ وحركة نقل نشطة.'
+      },
+      '47': {
+        code: '47',
+        name: 'غرداية',
+        region: 'وادي ميزاب',
+        weather: 'مشمس وسماء صافية',
+        livingMult: 0.96,
+        payMult: 1.07,
+        localJob: 'تجارة وتنظيم مشاريع في غرداية',
+        localPay: 2200,
+        desc: 'معمارية فريدة ونشاط تجاري وحرفي منظم وحياة اجتماعية متماسكة.'
+      },
+      '01': {
+        code: '01',
+        name: 'أدرار',
+        region: 'الجنوب الكبير',
+        weather: 'صحراوي دافئ ومشمس',
+        livingMult: 0.95,
+        payMult: 1.15,
+        localJob: 'مهام طرق ومسافات طويلة في أدرار',
+        localPay: 2500,
+        desc: 'واحات وقصور الجنوب؛ مسافات طويلة تتطلب سيارة موثوقة ووقوداً كافياً مع عائد جيد.'
+      },
+      '11': {
+        code: '11',
+        name: 'تمنراست',
+        region: 'أقصى الجنوب (الأهقار)',
+        weather: 'مرتفع ونسيم جبلي صحراوي',
+        livingMult: 1.05,
+        payMult: 1.22,
+        localJob: 'رحلات وإرشاد طرق في تمنراست',
+        localPay: 2700,
+        desc: 'قلب الأهقار؛ مغامرات وطبيعة ساحرة، تحتاج إلى تحضير جيد ومركبة قوية.'
+      }
+    };
+
+    const CAR_CATALOG = [
+      {
+        id: 'suzuki_alto',
+        name: 'سوزوكي ألتو',
+        category: 'اقتصادية للمدينة',
+        price: 580000,
+        fuelPerDrive: 6,
+        fuelPerTrip: 10,
+        reliability: 84,
+        comfort: 5,
+        desc: 'خفيفة ورشيقة في شوارع الأحياء والأسواق، استهلاكها للوقود منخفض جداً.'
+      },
+      {
+        id: 'hyundai_i10',
+        name: 'هيونداي i10',
+        category: 'عملية وعصرية',
+        price: 790000,
+        fuelPerDrive: 7,
+        fuelPerTrip: 12,
+        reliability: 88,
+        comfort: 7,
+        desc: 'سيارة مدينة مريحة ومحبوبة، مناسبة للتنقل اليومي والمشاوير السريعة.'
+      },
+      {
+        id: 'renault_symbol',
+        name: 'رونو سمبول',
+        category: 'عائلية شائعة',
+        price: 860000,
+        fuelPerDrive: 8,
+        fuelPerTrip: 14,
+        reliability: 90,
+        comfort: 8,
+        desc: 'من أكثر السيارات انتشاراً في الجزائر؛ صندوق واسع واعتمادية جيدة على الطرق.'
+      },
+      {
+        id: 'dacia_logan',
+        name: 'داسيا لوغان',
+        category: 'عملية وطرق طويلة',
+        price: 940000,
+        fuelPerDrive: 8,
+        fuelPerTrip: 14,
+        reliability: 92,
+        comfort: 8,
+        desc: 'صبورة ومناسبة للطرق الوعرة والمسافات بين الولايات بتكاليف صيانة معقولة.'
+      },
+      {
+        id: 'peugeot_208',
+        name: 'بيجو 208',
+        category: 'شبابية أنيقة',
+        price: 1050000,
+        fuelPerDrive: 8,
+        fuelPerTrip: 14,
+        reliability: 86,
+        comfort: 9,
+        desc: 'تصميم عصري وقيادة ممتعة ترفع المزاج وتمنح حضوراً مميزاً في المدينة.'
+      },
+      {
+        id: 'renault_clio',
+        name: 'رونو كليو',
+        category: 'متوازنة وسريعة',
+        price: 1120000,
+        fuelPerDrive: 8,
+        fuelPerTrip: 15,
+        reliability: 89,
+        comfort: 9,
+        desc: 'تجمع بين ثبات الطريق والراحة اليومية في المدن والطرق السريعة.'
+      },
+      {
+        id: 'hyundai_accent',
+        name: 'هيونداي أكسنت',
+        category: 'سيدان مريحة',
+        price: 1240000,
+        fuelPerDrive: 9,
+        fuelPerTrip: 16,
+        reliability: 91,
+        comfort: 10,
+        desc: 'رحابة داخلية وراحة عالية للرحلات الطويلة والتنقل بين الولايات.'
+      },
+      {
+        id: 'peugeot_301',
+        name: 'بيجو 301',
+        category: 'عائلية عملية',
+        price: 1180000,
+        fuelPerDrive: 9,
+        fuelPerTrip: 15,
+        reliability: 89,
+        comfort: 9,
+        desc: 'مقصورة واسعة وعملية للأسفار العائلية والعمل اليومي.'
+      },
+      {
+        id: 'fiat_tipo',
+        name: 'فيات تيبو',
+        category: 'عصرية واسعة',
+        price: 1320000,
+        fuelPerDrive: 9,
+        fuelPerTrip: 16,
+        reliability: 88,
+        comfort: 10,
+        desc: 'رحبة وعصرية، تمنح راحة جيدة في السفر والمشاوير الطويلة.'
+      },
+      {
+        id: 'fiat_500',
+        name: 'فيات 500',
+        category: 'مميزة وجذابة',
+        price: 980000,
+        fuelPerDrive: 6,
+        fuelPerTrip: 11,
+        reliability: 83,
+        comfort: 8,
+        desc: 'إطلالة لافتة ومرونة عالية داخل الأحياء والمدن الساحلية.'
+      },
+      {
+        id: 'vw_golf',
+        name: 'فولكسفاغن غولف',
+        category: 'فخامة وثبات',
+        price: 1650000,
+        fuelPerDrive: 10,
+        fuelPerTrip: 18,
+        reliability: 93,
+        comfort: 12,
+        desc: 'ثبات عالٍ وجودة قيادة ممتازة على الطرق السريعة وتمنح راحة كبيرة.'
+      },
+      {
+        id: 'toyota_hilux',
+        name: 'تويوتا هيليكس',
+        category: 'رباعية الدفع للجنوب والطرق الصعبة',
+        price: 1950000,
+        fuelPerDrive: 12,
+        fuelPerTrip: 22,
+        reliability: 97,
+        comfort: 11,
+        desc: 'وحش الطرق والجنوب؛ تتحمل المسافات الطويلة والتضاريس الصعبة بكفاءة عالية.'
+      }
+    ];
+
+    const HOUSING_CATALOG = [
+      {
+        id: 'popular_room',
+        name: 'سكن في حي شعبي',
+        mode: 'rent',
+        price: 18000,
+        dailyCharge: 600,
+        energyRestBonus: 4,
+        moodRestBonus: 3,
+        desc: 'سكن بسيط وأجواء حومة حيوية؛ إيجار شهري اقتصادي يفي بالغرض.'
+      },
+      {
+        id: 'modern_apt',
+        name: 'شقة عصرية في المدينة',
+        mode: 'rent',
+        price: 36000,
+        dailyCharge: 1200,
+        energyRestBonus: 10,
+        moodRestBonus: 8,
+        desc: 'شقة مريحة ومجهزة قرب الخدمات؛ تحسّن النوم والراحة اليومية.'
+      },
+      {
+        id: 'family_villa',
+        name: 'منزل عائلي بحديقة',
+        mode: 'buy',
+        price: 1850000,
+        dailyCharge: 450,
+        energyRestBonus: 16,
+        moodRestBonus: 14,
+        desc: 'ملكية خاصة واسعة بحديقة؛ تمنحك استقراراً وراحة وسمعة ممتازة.'
+      },
+      {
+        id: 'work_residence',
+        name: 'إقامة عملية قرب المركز',
+        mode: 'rent',
+        price: 28000,
+        dailyCharge: 900,
+        energyRestBonus: 8,
+        moodRestBonus: 6,
+        workBonusMoney: 550,
+        desc: 'موقع استراتيجي يوفّر وقت التنقل ويزيد مردود العمل اليومي قليلاً.'
+      }
+    ];
+
+    const VENTURE_CATALOG = [
+      {
+        id: 'cafe_corner',
+        name: 'مقهى وخدمات محلية',
+        setupCost: 240000,
+        dailyRevenue: 4200,
+        dailyExpense: 1300,
+        repGain: 3,
+        desc: 'مقهى ومكان لقاء للحي يقدم القهوة والشاي والخدمات البسيطة بدخل يومي منتظم.'
+      },
+      {
+        id: 'car_delivery',
+        name: 'توصيل الطلبات بالسيارة',
+        setupCost: 140000,
+        dailyRevenue: 3800,
+        dailyExpense: 1100,
+        repGain: 2,
+        requiresCar: true,
+        desc: 'توصيل الطرود والطلبات بسرعة داخل الولاية بالاعتماد على سيارتك.'
+      },
+      {
+        id: 'local_trade',
+        name: 'تجارة مواد محلية',
+        setupCost: 320000,
+        dailyRevenue: 5400,
+        dailyExpense: 1750,
+        repGain: 4,
+        desc: 'شراء وتوزيع منتجات مطلوبة في السوق المحلي مع هامش ربح جيد.'
+      },
+      {
+        id: 'small_workshop',
+        name: 'ورشة صيانة وإصلاح صغيرة',
+        setupCost: 290000,
+        dailyRevenue: 4900,
+        dailyExpense: 1500,
+        repGain: 4,
+        desc: 'ورشة عملية تخدم الجيران والسائقين وتطوّر مهاراتك الفنية والمهنية.'
+      }
+    ];
+
+    const SOUK_GOODS_CATALOG = [
+      {
+        id: 'deglet_nour',
+        name: 'تمور دقلة نور',
+        icon: '🌴',
+        basePrice: 1400,
+        sellBase: 2150,
+        moodUse: 14,
+        energyUse: 10,
+        desc: 'تمور فاخرة من الواحات؛ يمكنك إهداؤها أو استهلاكها أو إعادة بيعها بربح.'
+      },
+      {
+        id: 'olive_oil',
+        name: 'زيت زيتون قبائلي',
+        icon: '🫒',
+        basePrice: 2200,
+        sellBase: 3200,
+        moodUse: 10,
+        energyUse: 16,
+        desc: 'زيت زيتون أصيل عالي الجودة مطلوب في الأسواق والعائلات.'
+      },
+      {
+        id: 'traditional_craft',
+        name: 'حِرف وفخار تقليدي',
+        icon: '🏺',
+        basePrice: 2600,
+        sellBase: 3800,
+        moodUse: 12,
+        repUse: 7,
+        desc: 'تحفة يدوية جزائرية تعزز ذوقك وسمعتك أو تحقق ربحاً عند بيعها.'
+      },
+      {
+        id: 'spices_herbs',
+        name: 'توابل وأعشاب السوق',
+        icon: '🌿',
+        basePrice: 1100,
+        sellBase: 1700,
+        moodUse: 9,
+        energyUse: 12,
+        desc: 'نكهات محلية تمنح الأطباق والمشروبات لمسة مميزة وتباع بسهولة.'
+      }
+    ];
+
+    const VACATION_TRIPS = [
+      {
+        id: 'coast_escape',
+        title: 'عطلة بحرية على الكورنيش',
+        wilayaCode: '23',
+        cost: 5500,
+        energyDelta: 22,
+        moodDelta: 28,
+        repDelta: 5,
+        desc: 'استرخاء أمام البحر ونسمات ساحلية تجدد النفس وتبعد ضغط العمل.'
+      },
+      {
+        id: 'oasis_retreat',
+        title: 'رحلة واحات وشمس الصحراء',
+        wilayaCode: '07',
+        cost: 4800,
+        energyDelta: 20,
+        moodDelta: 25,
+        repDelta: 4,
+        desc: 'سكينة النخيل والدفء والهدوء في أجواء جنوبية مريحة.'
+      },
+      {
+        id: 'highlands_getaway',
+        title: 'نزهة جبلية وهواء نقي',
+        wilayaCode: '06',
+        cost: 5200,
+        energyDelta: 24,
+        moodDelta: 26,
+        repDelta: 5,
+        desc: 'مسالك خضراء وإطلالات طبيعية تعيد الحيوية والصفاء.'
+      },
+      {
+        id: 'heritage_tour',
+        title: 'جولة تراث وأصالة ثقافية',
+        wilayaCode: '13',
+        cost: 4600,
+        energyDelta: 16,
+        moodDelta: 22,
+        repDelta: 7,
+        desc: 'اكتشاف المعالم والأسواق العتيقة والضيافة الدافئة.'
+      }
+    ];
+
+    const CAREER_UPGRADES = [
+      {
+        id: 'pro_equipment',
+        title: 'ترقية عدة ومعدات العمل',
+        cost: 12000,
+        reqBusiness: 15,
+        moneyBonus: 1800,
+        repBonus: 4,
+        desc: 'تطوير أدواتك يزيد إنتاجيتك اليومية ويعزز مكانتك المهنية.'
+      },
+      {
+        id: 'local_brand',
+        title: 'بناء هوية وسمعة تجارية',
+        cost: 18000,
+        reqBusiness: 22,
+        reqSocial: 20,
+        moneyBonus: 2400,
+        repBonus: 8,
+        desc: 'كسب ثقة الزبائن والجيران لرفع العائد والسمعة بشكل مستمر.'
+      },
+      {
+        id: 'road_logistics',
+        title: 'تطوير شبكة التنقل والتوصيل',
+        cost: 22000,
+        reqDriving: 20,
+        moneyBonus: 2900,
+        repBonus: 6,
+        desc: 'تحسين كفاءة تنقلاتك وسرعة إنجاز المهام والرحلات.'
+      }
+    ];
+
+    const ACHIEVEMENTS_CATALOG = [
+      {
+        id: 'first_car',
+        title: 'أول عجلة على الطريق',
+        desc: 'امتلاك أول سيارة جزائرية بلوحة ترقيم.',
+        check: (st) => st.garage.length >= 1
+      },
+      {
+        id: 'wilaya_explorer',
+        title: 'رحّالة الولايات',
+        desc: 'زيارة 4 ولايات مختلفة على الأقل.',
+        check: (st) => (st.visitedWilayas || []).length >= 4
+      },
+      {
+        id: 'south_north',
+        title: 'من الشمال إلى الجنوب',
+        desc: 'زيارة ولاية جنوبية (01، 03، 07، 11، 30، 47).',
+        check: (st) => (st.visitedWilayas || []).some((c) => ['01', '03', '07', '11', '30', '47'].includes(c))
+      },
+      {
+        id: 'first_venture',
+        title: 'صاحب مشروع',
+        desc: 'تأسيس مشروع جانبي أو تجاري محلي واحد على الأقل.',
+        check: (st) => (st.ventures || []).length >= 1
+      },
+      {
+        id: 'two_ventures',
+        title: 'تاجر متعدد الأنشطة',
+        desc: 'إدارة مشروعين أو أكثر في الوقت نفسه.',
+        check: (st) => (st.ventures || []).length >= 2
+      },
+      {
+        id: 'home_owner',
+        title: 'استقرار السكن',
+        desc: 'امتلاك منزل عائلي أو استئجار سكن مطوّر.',
+        check: (st) => st.housingId !== 'popular_room' || (st.ownedHomes || []).length >= 1
+      },
+      {
+        id: 'millionaire_dzd',
+        title: 'رصيد المليون دينار',
+        desc: 'الوصول إلى رصيد مالي يبلغ 1,000,000 دج أو أكثر.',
+        check: (st) => st.money >= 1000000
+      },
+      {
+        id: 'respected_neighbor',
+        title: 'محبوب الحي والولاية',
+        desc: 'الوصول إلى 60% سمعة أو أكثر.',
+        check: (st) => st.rep >= 60
+      },
+      {
+        id: 'season_veteran',
+        title: 'ابن المواسم',
+        desc: 'الوصول إلى اليوم 7 من حياتك اليومية.',
+        check: (st) => st.day >= 7
+      },
+      {
+        id: 'fleet_collector',
+        title: 'عاشق السيارات',
+        desc: 'امتلاك سيارتين أو أكثر في مرآبك.',
+        check: (st) => st.garage.length >= 2
+      },
+      {
+        id: 'souk_merchant',
+        title: 'تاجر الأسواق الشعبية',
+        desc: 'إتمام 3 صفقات شراء أو بيع في الأسواق الشعبية.',
+        check: (st) => (st.soukTradesCount || 0) >= 3
+      },
+      {
+        id: 'vacation_lover',
+        title: 'عاشق العطل والرحلات',
+        desc: 'خوض رحلة ترفيهية واحدة على الأقل بين الولايات.',
+        check: (st) => (st.vacationsTaken || 0) >= 1
+      },
+      {
+        id: 'upgraded_pro',
+        title: 'صاحب ترقية مهنية',
+        desc: 'اقتناء ترقية واحدة على الأقل من سجل القرارات والترقيات.',
+        check: (st) => (st.upgrades || []).length >= 1
+      }
+    ];
+
+    function generatePlateNumber(wilayaCode) {
+      const seq = String(Math.floor(100000 + Math.random() * 899999));
+      const typeCode = String(Math.floor(112 + Math.random() * 25));
+      return `${seq} - ${typeCode} - ${wilayaCode}`;
+    }
+
+    function calcTravelMetrics(fromCode, toCode) {
+      const a = parseInt(fromCode, 10) || 16;
+      const b = parseInt(toCode, 10) || 16;
+      const diff = Math.abs(a - b);
+      const baseCost = 900 + Math.min(2600, diff * 65);
+      const fuelNeeded = Math.min(35, 10 + Math.floor(diff / 2));
+      const energyCost = Math.min(28, 12 + Math.floor(diff / 3));
+      return { baseCost, fuelNeeded, energyCost };
+    }
+
+    const LOCATIONS = {
+      home: {
+        id: 'home',
+        title: 'المنزل',
+        icon: '🏠',
+        desc: 'ركن الراحة والسكينة؛ تناول فطورك أو طبقاً تقليدياً، ورتّب يومك لتجديد طاقتك ومزاجك.',
+        actions: [
+          {
+            id: 'coffee_bread',
+            title: 'قهوة حليب وخبز مطلوع',
+            desc: 'فطور سريع ومألوف يضبط رأسك ويدعم طاقتك وشبعك.',
+            cost: 0,
+            requiresItem: null,
+            effects: { money: 0, energy: 18, mood: 10, rep: 0 },
+            log: 'تناولت قهوة حليب مع خبز مطلوع دافئ في المنزل.'
+          },
+          {
+            id: 'home_meal',
+            title: 'تحضير طبق تقليدي في البيت',
+            desc: 'وجبة دسمة ومشبعة تعدّها في المنزل لتعزيز الطاقة والمزاج.',
+            cost: 0,
+            requiresItem: 'groceries',
+            consumeItem: 'groceries',
+            fallbackNote: 'يحتاج إلى مؤونة منزلية من السوق',
+            effects: { money: 0, energy: 32, mood: 18, rep: 2 },
+            log: 'أعددت طبقاً تقليدياً شهياً من مؤونة البيت واستمتعت بوجبة مريحة.'
+          },
+          {
+            id: 'nap_rest',
+            title: 'قيلولة وراحة قصيرة',
+            desc: 'أرح جسمك بعيداً عن ضجيج الشارع واستعد نشاطك وراحتك.',
+            cost: 0,
+            requiresItem: null,
+            effects: { money: 0, energy: 26, mood: 6, rep: 2 },
+            log: 'أخذت قسطاً من الراحة في البيت وتجددت طاقتك.'
+          },
+          {
+            id: 'sleep_next_day',
+            title: 'النوم حتى صباح اليوم التالي',
+            desc: 'نوم عميق ينهي اليوم الحالي ويبدأ يوماً جديداً بطاقة عالية.',
+            cost: 0,
+            requiresItem: null,
+            sleepToNextDay: true,
+            effects: { money: 0, energy: 45, mood: 10, rep: 2 },
+            log: 'خلدت إلى النوم واستيقظت في صباح يوم جديد.'
+          }
+        ]
+      },
+
+      work: {
+        id: 'work',
+        title: 'العمل والمشاريع الجانبية',
+        icon: '💼',
+        desc: 'اكسب الدينار الجزائري عبر أشغال يومية وفرص محلية في ولايتك الحالية، أو استخدم سيارتك لزيادة العائد.',
+        actions: [
+          {
+            id: 'shop_helper',
+            title: 'المساعدة في محل الحي',
+            desc: 'ترتيب السلع ومساعدة الزبائن مقابل أجرة يومية مضمونة.',
+            cost: 0,
+            minEnergy: 15,
+            scalePayWithWilaya: true,
+            effects: { money: 1400, energy: -20, mood: -4, rep: 4 },
+            log: 'عملت في محل الحي وساعدت الزبائن.'
+          },
+          {
+            id: 'local_wilaya_gig',
+            title: 'مهمة عمل محلية في الولاية',
+            desc: 'فرصة عمل مرتبطة بنشاط ولايتك الحالية؛ تتحسن بالسيارة أو عدة العمل.',
+            cost: 0,
+            minEnergy: 18,
+            usesWilayaLocalJob: true,
+            canUseCar: true,
+            effects: { money: 2000, energy: -24, mood: -3, rep: 5 },
+            log: 'أنجزت مهمة عمل محلية في ولايتك.'
+          },
+          {
+            id: 'freelance_task',
+            title: 'مهمة عمل حر رقمي',
+            desc: 'تصميم أو تنظيم ملفات عن بُعد؛ يزداد دخلها بامتلاك عدة العمل.',
+            cost: 0,
+            minEnergy: 15,
+            scalePayWithWilaya: true,
+            effects: { money: 2800, energy: -22, mood: 3, rep: 7 },
+            bonusIfItem: { item: 'workGear', extraMoney: 1200, extraRep: 3 },
+            log: 'أنهيت مهمة عمل حر رقمي وحصلت على مردود جيد.'
+          },
+          {
+            id: 'small_project',
+            title: 'تطوير مشروع صغير محلي',
+            desc: 'تجهيز عرض أو منتج بسيط يرفع سمعتك وخبرتك على المدى الطويل.',
+            cost: 600,
+            minEnergy: 20,
+            scaleCostWithWilaya: true,
+            effects: { money: -600, energy: -24, mood: 6, rep: 11 },
+            log: 'استثمرت في تطوير مشروعك الصغير وارتفعت سمعتك.'
+          }
+        ]
+      },
+
+      cafe: {
+        id: 'cafe',
+        title: 'المقهى والحي',
+        icon: '☕',
+        desc: 'جلسة شاي بالنعناع أو قهوة، حديث ودي مع الجيران والأصدقاء، ونزهات تريح البال.',
+        actions: [
+          {
+            id: 'mint_tea',
+            title: 'كأس شاي بالنعناع في المقهى',
+            desc: 'جلسة هادئة تروّق المزاج وتريح الأعصاب بتكلفة بسيطة.',
+            cost: 150,
+            scaleCostWithWilaya: true,
+            effects: { money: -150, energy: 6, mood: 18, rep: 1 },
+            log: 'احتسيت كأس شاي بالنعناع في المقهى وتحسن مزاجك كثيراً.'
+          },
+          {
+            id: 'chat_neighbors',
+            title: 'تجاذب أطراف الحديث مع الجيران',
+            desc: 'تبادل الأخبار والنصائح في الحومة؛ يقوّي الروابط الاجتماعية.',
+            cost: 0,
+            minEnergy: 8,
+            effects: { money: 0, energy: -8, mood: 15, rep: 7 },
+            log: 'قضيت وقتاً لطيفاً مع الجيران في الحي وزادت مكانتك بينهم.'
+          },
+          {
+            id: 'neighborhood_help',
+            title: 'مبادرة تطوعية أو مساعدة جار',
+            desc: 'ساعد جاراً في نقل أغراض أو تنظيم شأن بسيط؛ أثر معنوي وسمعة طيبة.',
+            cost: 0,
+            minEnergy: 15,
+            effects: { money: 0, energy: -15, mood: 12, rep: 10 },
+            log: 'ساعدت جاراً في الحي وترك موقفك أثراً طيباً لدى الجميع.'
+          },
+          {
+            id: 'evening_walk',
+            title: 'نزهة أو جولة بالسيارة في الحي',
+            desc: 'تغيير جو وتنفس هواء نقي؛ إذا كان لديك سيارة نشطة تمنحك متعة وراحة أكبر.',
+            cost: 0,
+            minEnergy: 10,
+            canUseCar: true,
+            effects: { money: 0, energy: -10, mood: 14, rep: 2 },
+            log: 'قمت بنزهة وصفّيت ذهنك.'
+          }
+        ]
+      },
+
+      market: {
+        id: 'market',
+        title: 'السوق والمحلات',
+        icon: '🛒',
+        desc: 'تسوّق الحاجيات الضرورية للبيت والعمل؛ تتأثر الأسعار قليلاً بمستوى المعيشة في الولاية.',
+        actions: [
+          {
+            id: 'buy_groceries',
+            title: 'شراء مؤونة غذائية للبيت (+1 مؤونة)',
+            desc: 'خضار، بقوليات ومواد أساسية لتحضير وجبات منزلية دسمة.',
+            cost: 1200,
+            scaleCostWithWilaya: true,
+            effects: { money: -1200, energy: -5, mood: 5, rep: 1 },
+            addItem: 'groceries',
+            log: 'اشتريت مؤونة غذائية للبيت من السوق.'
+          },
+          {
+            id: 'buy_snack',
+            title: 'اقتناء فواكه أو حلوى خفيفة',
+            desc: 'لمسة حلوة ترفع المعنويات والشبع فوراً.',
+            cost: 350,
+            scaleCostWithWilaya: true,
+            effects: { money: -350, energy: 8, mood: 13, rep: 0 },
+            log: 'اشتريت فواكه وحلوى خفيفة من المحل وتحسن مزاجك.'
+          },
+          {
+            id: 'buy_work_gear',
+            title: 'شراء عدة وأدوات عمل (+1 عدة عمل)',
+            desc: 'تساعدك في إنجاز مهام العمل الحر والمشاريع بكفاءة وربح أعلى.',
+            cost: 2500,
+            scaleCostWithWilaya: true,
+            effects: { money: -2500, energy: -6, mood: 7, rep: 4 },
+            addItem: 'workGear',
+            log: 'اقتنيت عدة وأدوات عمل مفيدة.'
+          },
+          {
+            id: 'browse_prices',
+            title: 'جولة استطلاع للأسعار في السوق',
+            desc: 'تعرّف على حركة السوق والأسعار بدون صرف مال.',
+            cost: 0,
+            minEnergy: 8,
+            effects: { money: 0, energy: -8, mood: 3, rep: 2 },
+            log: 'تجولت في السوق واطلعت على الأسعار والعروض اليومية.'
+          }
+        ]
+      }
+    };
+
+    const RANDOM_EVENTS = [
+      {
+        tag: 'النقل والمواصلات',
+        seasonal: false,
+        title: 'تأخر الحافلة في ساعة الذروة',
+        desc: 'الحي مزدحم والحافلة تأخرت كثيراً، وأمامك موعد أو مشوار مهم.',
+        choices: [
+          {
+            label: 'الانتظار بهدوء حتى تصل الحافلة',
+            effects: { money: 0, energy: -6, mood: -8, rep: 0, relNeighbors: 1 },
+            summary: 'انتظرت الحافلة وشعرت ببعض الملل والتعب.'
+          },
+          {
+            label: 'أخذ سيارة أجرة للوصول سريعاً (-600 دج)',
+            effects: { money: -600, energy: 4, mood: 6, rep: 2 },
+            summary: 'استقليت سيارة أجرة ووصلت في وقتك براحة.'
+          },
+          {
+            label: 'المشي بخطوات سريعة وتوفير المال',
+            effects: { money: 0, energy: -14, mood: 3, rep: 2, skillBusiness: 1 },
+            summary: 'مشيت على القدمين ووفرت مالك لكنك بذلت مجهوداً.'
+          }
+        ]
+      },
+      {
+        tag: 'الطريق السيار شرق-غرب',
+        seasonal: false,
+        title: 'تنبيه أو عطل خفيف على الطريق السيار',
+        desc: 'أثناء التنقل لاحظت ازدحاماً أو صوتاً غير معتاد يستدعي الانتباه.',
+        choices: [
+          {
+            label: 'التوقف وفحص المركبة والتروّي (-800 دج)',
+            effects: { money: -800, energy: -4, mood: 4, rep: 2, carConditionDelta: 6, skillDriving: 2 },
+            summary: 'تصرفت بحكمة وفحصت الطريق والمركبة وارتاحت نفسك.'
+          },
+          {
+            label: 'مساعدة سائق متوقف في الطريق (+6 سمعة)',
+            effects: { money: 0, energy: -8, mood: 8, rep: 6, relNeighbors: 4, skillDriving: 1 },
+            summary: 'ساعدت سائقاً في الطريق وحصلت على امتنان كبير.'
+          }
+        ]
+      },
+      {
+        tag: 'فرصة عمل',
+        seasonal: false,
+        title: 'طلب مساعدة عاجلة من جار أو زبون',
+        desc: 'عُرضت عليك مهمة سريعة ومفيدة تتطلب بعض الجهد لكنها قد تفتح باباً جديداً.',
+        choices: [
+          {
+            label: 'قبول المهمة وإنجازها بإتقان (+1,300 دج، +6 سمعة)',
+            effects: { money: 1300, energy: -14, mood: 4, rep: 6, relColleagues: 3, skillBusiness: 2 },
+            summary: 'أنجزت المهمة بإتقان وحصلت على 1,300 دج وسمعة أفضل.'
+          },
+          {
+            label: 'الاعتذار بلطف للحفاظ على طاقتك',
+            effects: { money: 0, energy: 4, mood: 0, rep: -2 },
+            summary: 'اعتذرت بلطف وحافظت على طاقتك.'
+          }
+        ]
+      },
+      {
+        tag: 'حدث موسمي • الأعراس والمناسبات',
+        seasonal: true,
+        title: 'دعوة إلى عرس أو وليمة عائلية في الحي',
+        desc: 'تعمّ الزغاريد واللقاءات العائلية والاجتماعية، والجميع يتبادل التهاني.',
+        choices: [
+          {
+            label: 'الحضور وتقديم هدية رمزية (-900 دج، +14 مزاج، +8 سمعة)',
+            effects: { money: -900, energy: -6, mood: 14, rep: 8, relFamily: 5, relNeighbors: 4, relSocial: 4 },
+            summary: 'شاركت في الفرحة ووطّدت علاقاتك العائلية والاجتماعية.'
+          },
+          {
+            label: 'المساعدة في التنظيم والضيافة (+10 سمعة)',
+            effects: { money: 0, energy: -12, mood: 10, rep: 10, relNeighbors: 6, relSocial: 3 },
+            summary: 'ساعدت في تنظيم المناسبة ونلت تقدير الجميع.'
+          }
+        ]
+      },
+      {
+        tag: 'حدث موسمي • تقلبات الطقس',
+        seasonal: true,
+        title: 'موجة حر أو أمطار موسمية بين الشمال والجنوب',
+        desc: 'تغيّر الطقس بشكل ملحوظ وأثر على حركة الناس والأسواق.',
+        choices: [
+          {
+            label: 'جلسة شاي أو مشروب منعش وتنظيم اليوم (-350 دج)',
+            effects: { money: -350, energy: 7, mood: 11, rep: 1 },
+            summary: 'تأقلمت مع الطقس بهدوء وجددت نشاطك.'
+          },
+          {
+            label: 'الاستفادة من الطلب الموسمي على الخدمات (+1,600 دج)',
+            effects: { money: 1600, energy: -12, mood: 3, rep: 4, skillBusiness: 2 },
+            summary: 'استثمرت حاجة الناس الموسمية وحققت دخلاً إضافياً.'
+          }
+        ]
+      },
+      {
+        tag: 'حدث موسمي • أجواء رمضان واللمة',
+        seasonal: true,
+        title: 'أجواء اللمة والسكينة والسوق المسائية',
+        desc: 'الحي ينبض بروح التكافل والتعاون وتبادل الأطباق والزيارات.',
+        choices: [
+          {
+            label: 'مشاركة مائدة أو مساعدة الجيران (-500 دج، +10 سمعة)',
+            effects: { money: -500, energy: -5, mood: 15, rep: 10, relFamily: 5, relNeighbors: 6 },
+            summary: 'عشت لحظات دافئة مليئة بالمودة والتكافل.'
+          },
+          {
+            label: 'العمل في الفترة المسائية النشطة (+1,800 دج)',
+            effects: { money: 1800, energy: -14, mood: 6, rep: 4, relColleagues: 3 },
+            summary: 'استفدت من حيوية المساء وحققت ربحاً طيباً.'
+          }
+        ]
+      }
+    ];
+
+    function createInitialState() {
+      const preset = CHARACTER_PRESETS[0];
+      return {
+        day: 1,
+        periodIndex: 0,
+        wilayaCode: '16',
+        visitedWilayas: ['16'],
+        money: 750000,
+        energy: 85,
+        mood: 75,
+        rep: 20,
+        currentLocation: 'home',
+        housingId: 'popular_room',
+        ownedHomes: [],
+        ventures: [],
+        garage: [],
+        activeCarId: null,
+        inventory: {
+          groceries: 1,
+          workGear: 0
+        },
+        soukGoods: {
+          deglet_nour: 0,
+          olive_oil: 0,
+          traditional_craft: 0,
+          spices_herbs: 0
+        },
+        soukTradesCount: 0,
+        vacationsTaken: 0,
+        upgrades: [],
+        decisionHistory: [],
+        character: {
+          name: preset.name,
+          nickname: preset.nickname,
+          age: preset.age,
+          avatar: preset.avatar,
+          hometown: preset.hometown,
+          occupation: preset.occupation,
+          trait: preset.trait,
+          bio: preset.bio,
+          relationships: {
+            family: 65,
+            friends: 60,
+            colleagues: 50,
+            neighbors: 55
+          },
+          skills: {
+            business: 15,
+            driving: 12,
+            social: 18
+          },
+          diary: [
+            'اليوم 1: بدأت فصلاً جديداً في ولاية الجزائر (16) وطموحي أن أبني مستقبلاً مستقراً وسيارة ومشروعاً ناجحاً.'
+          ]
+        },
+        unlockedAchievements: [],
+        logs: [
+          {
+            time: 'اليوم 1 • الصباح • 16 الجزائر',
+            text: 'بدأت حياتك في ولاية الجزائر (16) برصيد ابتدائي لتبدأ يومك أو تقتني سيارتك أو تؤسس مشروعك.',
+            type: 'info'
+          }
+        ],
+        pendingEvent: null
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        const validWilaya = WILAYAS[parsed.wilayaCode] ? parsed.wilayaCode : base.wilayaCode;
+        return {
+          ...base,
+          ...parsed,
+          wilayaCode: validWilaya,
+          visitedWilayas: Array.isArray(parsed.visitedWilayas) && parsed.visitedWilayas.length ? parsed.visitedWilayas : [validWilaya],
+          ownedHomes: Array.isArray(parsed.ownedHomes) ? parsed.ownedHomes : [],
+          ventures: Array.isArray(parsed.ventures) ? parsed.ventures : [],
+          garage: Array.isArray(parsed.garage) ? parsed.garage : [],
+          upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : [],
+          decisionHistory: Array.isArray(parsed.decisionHistory) ? parsed.decisionHistory : [],
+          unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+          inventory: {
+            ...base.inventory,
+            ...(parsed.inventory || {})
+          },
+          soukGoods: {
+            ...base.soukGoods,
+            ...(parsed.soukGoods || {})
+          },
+          character: {
+            ...base.character,
+            ...(parsed.character || {}),
+            relationships: {
+              ...base.character.relationships,
+              ...((parsed.character && parsed.character.relationships) || {})
+            },
+            skills: {
+              ...base.character.skills,
+              ...((parsed.character && parsed.character.skills) || {})
+            },
+            diary:
+              Array.isArray(parsed.character && parsed.character.diary) && parsed.character.diary.length
+                ? parsed.character.diary
+                : base.character.diary
+          },
+          logs: Array.isArray(parsed.logs) && parsed.logs.length > 0 ? parsed.logs : base.logs
+        };
+      } catch (err) {
+        console.warn('تعذر قراءة الحفظ السابق، سيتم بدء حالة جديدة:', err);
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let selectedFormAvatar = state.character.avatar;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('تعذر حفظ التقدم محلياً:', err);
+      }
+    }
+
+    function getCurrentSeason() {
+      const idx = Math.floor(((state.day - 1) % 28) / 7) % SEASONS.length;
+      return SEASONS[idx] || SEASONS[0];
+    }
+
+    function getCurrentWilaya() {
+      return WILAYAS[state.wilayaCode] || WILAYAS['16'];
+    }
+
+    function getCurrentHousing() {
+      return HOUSING_CATALOG.find((h) => h.id === state.housingId) || HOUSING_CATALOG[0];
+    }
+
+    function getActiveCar() {
+      if (!state.activeCarId) return null;
+      return state.garage.find((c) => c.uid === state.activeCarId) || null;
+    }
+
+    function getCarCatalogInfo(catalogId) {
+      return CAR_CATALOG.find((c) => c.id === catalogId) || null;
+    }
+
+    function clampPercent(val) {
+      return Math.max(0, Math.min(100, Math.round(val)));
+    }
+
+    function formatDZD(amount) {
+      return `${Number(Math.round(amount)).toLocaleString('ar-DZ')} دج`;
+    }
+
+    function currentTimeLabel() {
+      const p = PERIODS[state.periodIndex] || PERIODS[0];
+      const w = getCurrentWilaya();
+      return `اليوم ${state.day} • ${p.label} • ${w.code} ${w.name}`;
+    }
+
+    function addLog(text, type = 'normal') {
+      state.logs.unshift({
+        time: currentTimeLabel(),
+        text,
+        type
+      });
+      if (state.logs.length > 50) {
+        state.logs = state.logs.slice(0, 50);
+      }
+      if (!Array.isArray(state.decisionHistory)) state.decisionHistory = [];
+      state.decisionHistory.unshift({
+        time: currentTimeLabel(),
+        text,
+        type
+      });
+      if (state.decisionHistory.length > 40) {
+        state.decisionHistory = state.decisionHistory.slice(0, 40);
+      }
+    }
+
+    function addDiaryEntry(entry) {
+      if (!state.character.diary) state.character.diary = [];
+      state.character.diary.unshift(`اليوم ${state.day}: ${entry}`);
+      if (state.character.diary.length > 20) {
+        state.character.diary = state.character.diary.slice(0, 20);
+      }
+    }
+
+    function showBanner(message, tone = 'info') {
+      const banner = document.getElementById('statusBanner');
+      if (!banner) return;
+      const styles = {
+        info: 'bg-sky-50 text-sky-900 border-sky-200',
+        success: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+        warn: 'bg-amber-50 text-amber-900 border-amber-200',
+        danger: 'bg-red-50 text-red-900 border-red-200'
+      };
+      banner.className = `rounded-2xl px-4 py-3 text-sm font-semibold border transition-all ${styles[tone] || styles.info}`;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function evaluateAchievements() {
+      const newlyUnlocked = [];
+      ACHIEVEMENTS_CATALOG.forEach((ach) => {
+        if (!state.unlockedAchievements.includes(ach.id) && ach.check(state)) {
+          state.unlockedAchievements.push(ach.id);
+          newlyUnlocked.push(ach);
+          addLog(`🏆 إنجاز جديد: «${ach.title}» — ${ach.desc}`, 'success');
+          addDiaryEntry(`حققت إنجاز «${ach.title}».`);
+        }
+      });
+      return newlyUnlocked;
+    }
+
+    function runDailySettlement() {
+      const w = getCurrentWilaya();
+      const home = getCurrentHousing();
+      const isOwnedHome = state.ownedHomes.includes(home.id);
+      const trait = state.character.trait;
+
+      let dailyCost = isOwnedHome ? Math.round(home.dailyCharge * 0.4) : Math.round(home.dailyCharge * w.livingMult);
+      if (trait === 'economical') {
+        dailyCost = Math.round(dailyCost * 0.85);
+      }
+      if (state.money >= dailyCost) {
+        state.money -= dailyCost;
+      } else {
+        dailyCost = state.money;
+        state.money = 0;
+        state.mood = clampPercent(state.mood - 6);
+      }
+
+      let netVentureIncome = 0;
+      if (state.ventures.length > 0) {
+        state.ventures.forEach((vId) => {
+          const v = VENTURE_CATALOG.find((item) => item.id === vId);
+          if (!v) return;
+          let rev = Math.round(v.dailyRevenue * w.payMult);
+          if (trait === 'entrepreneur') rev = Math.round(rev * 1.15);
+          const exp = Math.round(v.dailyExpense * w.livingMult);
+          const profit = rev - exp;
+          netVentureIncome += profit;
+          state.rep = clampPercent(state.rep + v.repGain);
+          state.character.skills.business = clampPercent(state.character.skills.business + 2);
+        });
+        state.money = Math.max(0, state.money + netVentureIncome);
+      }
+
+      addLog(
+        `أشرق اليوم ${state.day} في ${w.code} ${w.name} • تكلفة سكن يومية: ${formatDZD(dailyCost)}${
+          state.ventures.length > 0 ? ` • صافي المشاريع: ${netVentureIncome >= 0 ? '+' : ''}${formatDZD(netVentureIncome)}` : ''
+        }.`,
+        'info'
+      );
+    }
+
+    function advancePeriod(skipEventChance = false) {
+      if (state.periodIndex < PERIODS.length - 1) {
+        state.periodIndex += 1;
+      } else {
+        state.periodIndex = 0;
+        state.day += 1;
+        runDailySettlement();
+      }
+
+      const newly = evaluateAchievements();
+      if (newly.length > 0) {
+        showBanner(`🏆 تهانينا! فتحت إنجازاً جديداً: ${newly.map((a) => a.title).join('، ')}`, 'success');
+      }
+
+      if (!skipEventChance && !state.pendingEvent && Math.random() < 0.36) {
+        const randomIdx = Math.floor(Math.random() * RANDOM_EVENTS.length);
+        state.pendingEvent = RANDOM_EVENTS[randomIdx];
+      }
+    }
+
+    function applyEffects(eff = {}) {
+      const trait = state.character.trait;
+      if (typeof eff.money === 'number') {
+        state.money = Math.max(0, Math.round(state.money + eff.money));
+      }
+      if (typeof eff.energy === 'number') {
+        state.energy = clampPercent(state.energy + eff.energy);
+      }
+      if (typeof eff.mood === 'number') {
+        state.mood = clampPercent(state.mood + eff.mood);
+      }
+      if (typeof eff.rep === 'number') {
+        const repAdj = eff.rep > 0 && trait === 'social' ? Math.ceil(eff.rep * 1.25) : eff.rep;
+        state.rep = clampPercent(state.rep + repAdj);
+      }
+      if (typeof eff.relFamily === 'number') {
+        state.character.relationships.family = clampPercent(state.character.relationships.family + eff.relFamily);
+      }
+      if (typeof eff.relSocial === 'number') {
+        state.character.relationships.friends = clampPercent(state.character.relationships.friends + eff.relSocial);
+      }
+      if (typeof eff.relColleagues === 'number') {
+        state.character.relationships.colleagues = clampPercent(state.character.relationships.colleagues + eff.relColleagues);
+      }
+      if (typeof eff.relNeighbors === 'number') {
+        state.character.relationships.neighbors = clampPercent(state.character.relationships.neighbors + eff.relNeighbors);
+      }
+      if (typeof eff.skillBusiness === 'number') {
+        state.character.skills.business = clampPercent(state.character.skills.business + eff.skillBusiness);
+      }
+      if (typeof eff.skillDriving === 'number') {
+        state.character.skills.driving = clampPercent(state.character.skills.driving + eff.skillDriving);
+      }
+      if (typeof eff.skillSocial === 'number') {
+        state.character.skills.social = clampPercent(state.character.skills.social + eff.skillSocial);
+      }
+      if (typeof eff.carConditionDelta === 'number') {
+        const active = getActiveCar();
+        if (active) {
+          active.condition = clampPercent(active.condition + eff.carConditionDelta);
+        }
+      }
+    }
+
+    function formatEffectsBadges(eff = {}) {
+      const parts = [];
+      if (eff.money && eff.money > 0) parts.push(`+${formatDZD(eff.money)}`);
+      if (eff.money && eff.money < 0) parts.push(`${formatDZD(eff.money)}`);
+      if (eff.energy && eff.energy > 0) parts.push(`+${eff.energy}% طاقة`);
+      if (eff.energy && eff.energy < 0) parts.push(`${eff.energy}% طاقة`);
+      if (eff.mood && eff.mood > 0) parts.push(`+${eff.mood}% مزاج`);
+      if (eff.mood && eff.mood < 0) parts.push(`${eff.mood}% مزاج`);
+      if (eff.rep && eff.rep > 0) parts.push(`+${eff.rep}% سمعة`);
+      if (eff.rep && eff.rep < 0) parts.push(`${eff.rep}% سمعة`);
+      return parts.length ? parts.join(' • ') : 'تأثير خفيف';
+    }
+
+    function getComputedAction(action) {
+      const w = getCurrentWilaya();
+      const home = getCurrentHousing();
+      const activeCar = getActiveCar();
+      const carInfo = activeCar ? getCarCatalogInfo(activeCar.catalogId) : null;
+      const trait = state.character.trait;
+
+      let cost = action.cost || 0;
+      if (action.scaleCostWithWilaya && cost > 0) {
+        cost = Math.round(cost * w.livingMult);
+        if (trait === 'economical') cost = Math.round(cost * 0.85);
+      }
+
+      let baseMoneyGain = action.effects.money && action.effects.money > 0 ? action.effects.money : 0;
+      if (action.usesWilayaLocalJob) {
+        baseMoneyGain = w.localPay;
+      } else if (action.scalePayWithWilaya && baseMoneyGain > 0) {
+        baseMoneyGain = Math.round(baseMoneyGain * w.payMult);
+      }
+      if (baseMoneyGain > 0 && trait === 'entrepreneur') {
+        baseMoneyGain = Math.round(baseMoneyGain * 1.15);
+      }
+
+      let upgradeBonusMoney = 0;
+      let upgradeBonusRep = 0;
+      if (state.currentLocation === 'work' && baseMoneyGain > 0 && Array.isArray(state.upgrades) && state.upgrades.length > 0) {
+        state.upgrades.forEach((upId) => {
+          const up = CAREER_UPGRADES.find((u) => u.id === upId);
+          if (up) {
+            upgradeBonusMoney += up.moneyBonus || 0;
+            upgradeBonusRep += up.repBonus || 0;
+          }
+        });
+      }
+
+      let homeEnergyBonus = 0;
+      let homeMoodBonus = 0;
+      let homeWorkBonus = 0;
+      if (state.currentLocation === 'home' && (action.effects.energy > 0 || action.sleepToNextDay)) {
+        homeEnergyBonus = home.energyRestBonus || 0;
+        homeMoodBonus = home.moodRestBonus || 0;
+      }
+      if (state.currentLocation === 'work' && baseMoneyGain > 0 && home.workBonusMoney) {
+        homeWorkBonus = home.workBonusMoney;
+      }
+
+      let carBonusMoney = 0;
+      let carMoodBonus = 0;
+      let carFuelUsed = 0;
+      let carCondLoss = 0;
+
+      if (action.canUseCar && activeCar && carInfo && activeCar.fuel >= carInfo.fuelPerDrive && activeCar.condition > 10) {
+        carFuelUsed = trait === 'traveler' ? Math.max(4, Math.round(carInfo.fuelPerDrive * 0.8)) : carInfo.fuelPerDrive;
+        carCondLoss = trait === 'economical' ? 2 : 3;
+        carMoodBonus = Math.max(2, Math.floor(carInfo.comfort / 2));
+        if (action.usesWilayaLocalJob) {
+          carBonusMoney = 750;
+        }
+      }
+
+      const netMoney =
+        (action.effects.money && action.effects.money < 0 ? -cost : 0) +
+        baseMoneyGain +
+        carBonusMoney +
+        homeWorkBonus +
+        upgradeBonusMoney;
+
+      const computedEffects = {
+        ...action.effects,
+        money: netMoney,
+        rep: (action.effects.rep || 0) + upgradeBonusRep,
+        energy: (action.effects.energy || 0) + homeEnergyBonus,
+        mood: (action.effects.mood || 0) + carMoodBonus + homeMoodBonus
+      };
+
+      return {
+        cost,
+        computedEffects,
+        carUsed: carFuelUsed > 0,
+        carFuelUsed,
+        carCondLoss,
+        carBonusMoney,
+        homeWorkBonus,
+        upgradeBonusMoney,
+        customTitle: action.usesWilayaLocalJob ? w.localJob : action.title
+      };
+    }
+
+    function buySoukGood(goodId) {
+      const good = SOUK_GOODS_CATALOG.find((g) => g.id === goodId);
+      if (!good) return;
+      const w = getCurrentWilaya();
+      let price = Math.round(good.basePrice * w.livingMult);
+      if (state.character.trait === 'economical') price = Math.round(price * 0.88);
+      if (state.money < price) {
+        showBanner(`تحتاج إلى ${formatDZD(price)} لشراء ${good.name} من السوق الشعبي.`, 'warn');
+        return;
+      }
+      state.money -= price;
+      state.soukGoods[good.id] = (state.soukGoods[good.id] || 0) + 1;
+      state.soukTradesCount = (state.soukTradesCount || 0) + 1;
+      state.character.skills.business = clampPercent(state.character.skills.business + 1);
+      addLog(`اشتريت ${good.name} من السوق الشعبي في ${w.code} ${w.name} مقابل ${formatDZD(price)}.`, 'success');
+      advancePeriod(false);
+      saveState();
+      renderAll();
+      showBanner(`تم شراء ${good.name} (${formatDZD(-price)})!`, 'success');
+    }
+
+    function sellSoukGood(goodId) {
+      const good = SOUK_GOODS_CATALOG.find((g) => g.id === goodId);
+      if (!good) return;
+      if ((state.soukGoods[good.id] || 0) <= 0) {
+        showBanner(`لا تملك ${good.name} لبيعه حالياً.`, 'warn');
+        return;
+      }
+      const w = getCurrentWilaya();
+      let gain = Math.round(good.sellBase * w.payMult);
+      if (state.character.trait === 'entrepreneur') gain = Math.round(gain * 1.15);
+      state.soukGoods[good.id] -= 1;
+      state.money += gain;
+      state.rep = clampPercent(state.rep + 2);
+      state.soukTradesCount = (state.soukTradesCount || 0) + 1;
+      state.character.skills.business = clampPercent(state.character.skills.business + 2);
+      addLog(`بعت ${good.name} في سوق ${w.code} ${w.name} وحققت ${formatDZD(gain)}.`, 'success');
+      advancePeriod(false);
+      saveState();
+      renderAll();
+      showBanner(`تم بيع ${good.name} (+${formatDZD(gain)})!`, 'success');
+    }
+
+    function useSoukGood(goodId) {
+      const good = SOUK_GOODS_CATALOG.find((g) => g.id === goodId);
+      if (!good) return;
+      if ((state.soukGoods[good.id] || 0) <= 0) {
+        showBanner(`لا تملك ${good.name} لاستخدامه.`, 'warn');
+        return;
+      }
+      state.soukGoods[good.id] -= 1;
+      state.mood = clampPercent(state.mood + (good.moodUse || 10));
+      state.energy = clampPercent(state.energy + (good.energyUse || 6));
+      state.rep = clampPercent(state.rep + (good.repUse || 3));
+      state.character.relationships.neighbors = clampPercent(state.character.relationships.neighbors + 2);
+      addLog(`استمتعت بـ ${good.name} وشاركت أجواءه الطيبة.`, 'success');
+      advancePeriod(false);
+      saveState();
+      renderAll();
+      showBanner(`تم استخدام ${good.name} وتحسّن مزاجك!`, 'success');
+    }
+
+    function takeVacationTrip(tripId) {
+      const trip = VACATION_TRIPS.find((t) => t.id === tripId);
+      if (!trip) return;
+      let cost = trip.cost;
+      if (state.character.trait === 'economical') cost = Math.round(cost * 0.88);
+      if (state.money < cost) {
+        showBanner(`تحتاج إلى ${formatDZD(cost)} للانطلاق في «${trip.title}».`, 'warn');
+        return;
+      }
+      const dest = WILAYAS[trip.wilayaCode] || getCurrentWilaya();
+      state.money -= cost;
+      state.wilayaCode = dest.code;
+      if (!state.visitedWilayas.includes(dest.code)) {
+        state.visitedWilayas.push(dest.code);
+      }
+      state.energy = clampPercent(state.energy + trip.energyDelta);
+      state.mood = clampPercent(state.mood + trip.moodDelta);
+      state.rep = clampPercent(state.rep + trip.repDelta);
+      state.vacationsTaken = (state.vacationsTaken || 0) + 1;
+      state.character.relationships.family = clampPercent(state.character.relationships.family + 4);
+      state.character.relationships.friends = clampPercent(state.character.relationships.friends + 5);
+
+      addLog(`قضيت «${trip.title}» في ${dest.code} ${dest.name} (${formatDZD(-cost)}) وجددت نشاطك.`, 'success');
+      addDiaryEntry(`انطلقت في «${trip.title}» بولاية ${dest.code} ${dest.name}.`);
+      advancePeriod(false);
+      saveState();
+      renderAll();
+      showBanner(`عطلة رائعة في ${dest.code} ${dest.name}! (+${trip.moodDelta}% مزاج، +${trip.energyDelta}% طاقة)`, 'success');
+    }
+
+    function buyCareerUpgrade(upgradeId) {
+      const up = CAREER_UPGRADES.find((u) => u.id === upgradeId);
+      if (!up) return;
+      if (state.upgrades.includes(up.id)) {
+        showBanner(`لقد حصلت على ترقية «${up.title}» بالفعل.`, 'info');
+        return;
+      }
+      const sk = state.character.skills;
+      if ((up.reqBusiness && sk.business < up.reqBusiness) || (up.reqDriving && sk.driving < up.reqDriving) || (up.reqSocial && sk.social < up.reqSocial)) {
+        showBanner('مهاراتك الحالية لم تبلغ الحد المطلوب لهذه الترقية بعد.', 'warn');
+        return;
+      }
+      let cost = up.cost;
+      if (state.character.trait === 'economical') cost = Math.round(cost * 0.9);
+      if (state.money < cost) {
+        showBanner(`تحتاج إلى ${formatDZD(cost)} لاقتناء «${up.title}».`, 'warn');
+        return;
+      }
+      state.money -= cost;
+      state.upgrades.push(up.id);
+      state.rep = clampPercent(state.rep + (up.repBonus || 5));
+      addLog(`حصلت على الترقية «${up.title}» (+${formatDZD(up.moneyBonus)} عند العمل).`, 'success');
+      addDiaryEntry(`حصلت على ترقية «${up.title}».`);
+      advancePeriod(false);
+      saveState();
+      renderAll();
+      showBanner(`مبروك الترقية: ${up.title}!`, 'success');
+    }
+
+    function renderInventory() {
+      const box = document.getElementById('inventoryBox');
+      const items = [
+        { icon: '🥗', name: 'مؤونة غذائية', count: state.inventory.groceries || 0 },
+        { icon: '🧰', name: 'عدة عمل', count: state.inventory.workGear || 0 }
+      ];
+      box.innerHTML = items
+        .map(
+          (it) => `
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 flex items-center justify-between">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5">
+              <span>${it.icon}</span>
+              <span>${it.name}</span>
+            </span>
+            <span class="font-extrabold text-slate-900 bg-white border border-slate-200 px-2 py-0.5 rounded-lg">${it.count}</span>
+          </div>
+        `
+        )
+        .join('');
+
+      const soukBox = document.getElementById('soukGoodsBox');
+      if (soukBox) {
+        soukBox.innerHTML = SOUK_GOODS_CATALOG.map(
+          (g) => `
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200/60 px-2.5 py-1.5 flex items-center justify-between">
+            <span class="font-bold text-slate-700 truncate">${g.icon} ${g.name}</span>
+            <span class="font-extrabold text-amber-900 bg-white border border-amber-200 px-1.5 py-0.5 rounded">${state.soukGoods[g.id] || 0}</span>
+          </div>
+        `
+        ).join('');
+      }
+    }
+
+    function renderSoukSection(container) {
+      const w = getCurrentWilaya();
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3.5';
+
+      SOUK_GOODS_CATALOG.forEach((good) => {
+        const ownedCount = state.soukGoods[good.id] || 0;
+        let buyPrice = Math.round(good.basePrice * w.livingMult);
+        if (state.character.trait === 'economical') buyPrice = Math.round(buyPrice * 0.88);
+        let sellPrice = Math.round(good.sellBase * w.payMult);
+        if (state.character.trait === 'entrepreneur') sellPrice = Math.round(sellPrice * 1.15);
+
+        const canBuy = state.money >= buyPrice;
+        const canSellOrUse = ownedCount > 0;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white p-4 flex flex-col justify-between gap-3 transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${good.icon} ${good.name}</h4>
+                <span class="text-[11px] font-bold text-amber-800">في حقيبتك: ${ownedCount}</span>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 shrink-0">
+                شراء ${formatDZD(buyPrice)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${good.desc}</p>
+            <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-700">
+              <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">💰 بيع: ~${formatDZD(sellPrice)}</span>
+              <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">😊 استخدام: +${good.moodUse}% مزاج</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            <button
+              type="button"
+              onclick="buySoukGood('${good.id}')"
+              ${canBuy ? '' : 'disabled'}
+              class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${
+                canBuy ? 'bg-dzGreen hover:bg-dzGreenLight text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }"
+            >
+              شراء
+            </button>
+            <button
+              type="button"
+              onclick="sellSoukGood('${good.id}')"
+              ${canSellOrUse ? '' : 'disabled'}
+              class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${
+                canSellOrUse ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }"
+            >
+              بيع
+            </button>
+            <button
+              type="button"
+              onclick="useSoukGood('${good.id}')"
+              ${canSellOrUse ? '' : 'disabled'}
+              class="py-2 px-2 rounded-xl text-xs font-extrabold transition ${
+                canSellOrUse ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+              }"
+            >
+              استخدام
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    }
+
+    function renderVacationsSection(container) {
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3.5';
+
+      VACATION_TRIPS.forEach((trip) => {
+        const dest = WILAYAS[trip.wilayaCode] || getCurrentWilaya();
+        let cost = trip.cost;
+        if (state.character.trait === 'economical') cost = Math.round(cost * 0.88);
+        const canAfford = state.money >= cost;
+
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-slate-50/60 hover:bg-white p-4 flex flex-col justify-between gap-3 transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-extrabold text-sm sm:text-base text-slate-900">${trip.title}</h4>
+                <span class="text-[11px] font-bold text-sky-700">الوجهة: ${dest.code} ${dest.name}</span>
+              </div>
+              <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-sky-100 text-sky-900 shrink-0">
+                ${formatDZD(cost)}
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${trip.desc}</p>
+            <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-700">
+              <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">⚡ +${trip.energyDelta}% طاقة</span>
+              <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">😊 +${trip.moodDelta}% مزاج</span>
+              <span class="bg-white border border-slate-200 px-2 py-0.5 rounded-md">🌟 +${trip.repDelta}% سمعة</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="takeVacationTrip('${trip.id}')"
+            ${canAfford ? '' : 'disabled'}
+            class="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+              canAfford ? 'bg-dzGreen hover:bg-dzGreenLight text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }"
+          >
+            ${canAfford ? `انطلق في الرحلة (${formatDZD(cost)})` : 'رصيدك غير كافٍ'}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+
+      container.appendChild(grid);
+    }
+
+    function renderDecisionsAndUpgradesSection(container) {
+      const upgradesBox = document.createElement('div');
+      upgradesBox.className = 'space-y-3';
+      upgradesBox.innerHTML = `<h4 class="font-extrabold text-sm sm:text-base text-slate-800">🚀 الترقيات المهنية والتجارية</h4>`;
+
+      const upGrid = document.createElement('div');
+      upGrid.className = 'grid grid-cols-1 md:grid-cols-3 gap-3';
+      const sk = state.character.skills;
+
+      CAREER_UPGRADES.forEach((up) => {
+        const owned = (state.upgrades || []).includes(up.id);
+        let cost = up.cost;
+        if (state.character.trait === 'economical') cost = Math.round(cost * 0.9);
+        const skillsOk =
+          (!up.reqBusiness || sk.business >= up.reqBusiness) &&
+          (!up.reqDriving || sk.driving >= up.reqDriving) &&
+          (!up.reqSocial || sk.social >= up.reqSocial);
+        const canBuy = !owned && skillsOk && state.money >= cost;
+
+        const reqText = [];
+        if (up.reqBusiness) reqText.push(`تجارة ${up.reqBusiness}%`);
+        if (up.reqDriving) reqText.push(`قيادة ${up.reqDriving}%`);
+        if (up.reqSocial) reqText.push(`تواصل ${up.reqSocial}%`);
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 flex flex-col justify-between gap-2.5 ${
+          owned ? 'border-dzGreen bg-emerald-50/60' : 'border-slate-200 bg-slate-50/60'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="font-extrabold text-xs sm:text-sm text-slate-900">${up.title}</div>
+            <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${up.desc}</p>
+            <div class="mt-2 text-[11px] font-bold text-emerald-800">+${formatDZD(up.moneyBonus)} عند العمل • +${up.repBonus}% سمعة</div>
+            ${reqText.length ? `<div class="text-[10px] text-slate-500 font-semibold mt-0.5">المطلوب: ${reqText.join(' • ')}</div>` : ''}
+          </div>
+          ${
+            owned
+              ? `<div class="py-2 px-2.5 rounded-xl bg-dzGreen/15 text-dzGreen text-xs font-extrabold text-center">✓ مفعّلة</div>`
+              : `<button
+                  type="button"
+                  onclick="buyCareerUpgrade('${up.id}')"
+                  ${canBuy ? '' : 'disabled'}
+                  class="w-full py-2 px-2.5 rounded-xl text-xs font-extrabold transition ${
+                    canBuy ? 'bg-slate-900 hover:bg-slate-800 text-white cursor-pointer' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  }"
+                >
+                  ${!skillsOk ? 'المهارة غير كافية' : canBuy ? `ترقية (${formatDZD(cost)})` : 'رصيد غير كافٍ'}
+                </button>`
+          }
+        `;
+        upGrid.appendChild(card);
+      });
+
+      upgradesBox.appendChild(upGrid);
+      container.appendChild(upgradesBox);
+
+      const historyBox = document.createElement('div');
+      historyBox.className = 'pt-2 border-t border-slate-100 space-y-2.5';
+      historyBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h4 class="font-extrabold text-sm sm:text-base text-slate-800">📋 سجل القرارات والنتائج</h4>
+          <span class="text-xs font-bold text-slate-500">${(state.decisionHistory || []).length} قرار</span>
+        </div>
+      `;
+
+      const list = document.createElement('div');
+      list.className = 'custom-scroll space-y-2 max-h-60 overflow-y-auto pl-1';
+      (state.decisionHistory || []).forEach((d) => {
+        const row = document.createElement('div');
+        row.className = 'rounded-xl p-2.5 bg-slate-50 border border-slate-200/80 text-xs';
+        row.innerHTML = `
+          <div class="text-[10px] font-bold text-slate-400">${d.time}</div>
+          <div class="font-bold text-slate-800 mt-0.5">${d.text}</div>
+        `;
+        list.appendChild(row);
+      });
+
+      historyBox.appendChild(list);
+      container.appendChild(historyBox);
+    }
+
+    function renderLocationAndActions() {
+      const w = getCurrentWilaya();
+      const metaBox = document.getElementById('wilayaMetaBox');
+
+      document.querySelectorAll('.loc-tab').forEach((btn) => {
+        const isActive = btn.dataset.loc === state.currentLocation;
+        if (isActive) {
+          btn.className =
+            'loc-tab p-2.5 rounded-2xl border-2 border-dzGreen bg-emerald-50/80 text-dzGreen text-center font-extrabold text-xs transition flex flex-col items-center gap-1 shadow-xs';
+        } else {
+          btn.className =
+            'loc-tab p-2.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-700 text-center font-bold text-xs transition flex flex-col items-center gap-1';
+        }
+      });
+
+      const contentContainer = document.getElementById('dynamicSectionContent');
+      contentContainer.innerHTML = '';
+
+      if (state.currentLocation === 'housing') {
+        document.getElementById('locationIcon').textContent = '🏘️';
+        document.getElementById('locationTitle').textContent = `السكن والعقارات — ${w.code} ${w.name}`;
+        document.getElementById('locationDesc').textContent =
+          'اختر سكنك أو امتلك عقاراً؛ السكن الجيد يزيد راحتك ومزاجك، وبعض المواقع توفر دخلاً إضافياً للعمل.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🏠 ${getCurrentHousing().name}</div>
+            <div class="text-slate-500">عقارات مملوكة: ${state.ownedHomes.length}</div>
+          `;
+        }
+        renderHousingSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'ventures') {
+        document.getElementById('locationIcon').textContent = '🏪';
+        document.getElementById('locationTitle').textContent = `المشاريع الجانبية والتجارة — ${w.code} ${w.name}`;
+        document.getElementById('locationDesc').textContent =
+          'أسّس مشروعك المحلي أو التجاري لتحقيق عائد يومي متجدد وتطوير مهاراتك التجارية.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🏪 مشاريعك: ${state.ventures.length}</div>
+            <div class="text-slate-500">مهارة التجارة: ${state.character.skills.business}%</div>
+          `;
+        }
+        renderVenturesSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'wilayas') {
+        document.getElementById('locationIcon').textContent = '🗺️';
+        document.getElementById('locationTitle').textContent = `الولايات الجزائرية — أنت في ${w.code} ${w.name}`;
+        document.getElementById('locationDesc').textContent =
+          'اختر أي ولاية للسفر إليها؛ لكل ولاية ترقيمها الرسمي، مناخها، ومستوى المعيشة وفرص العمل فيها.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">📍 ${w.code} — ${w.name}</div>
+            <div class="text-slate-500">معامل المعيشة: ${Math.round(w.livingMult * 100)}% • الأجور: ${Math.round(w.payMult * 100)}%</div>
+          `;
+        }
+        renderWilayasSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'cars') {
+        document.getElementById('locationIcon').textContent = '🚗';
+        document.getElementById('locationTitle').textContent = 'سوق السيارات والمرآب الجزائري';
+        document.getElementById('locationDesc').textContent =
+          'تصفح السيارات المعروفة في الجزائر، اشترِ سيارتك بترقيم ولايتك، وراقب الوقود والصيانة.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🅿️ سياراتك: ${state.garage.length}</div>
+            <div class="text-slate-500">ترقيم الولاية: <span class="plate-badge font-bold">${w.code}</span></div>
+          `;
+        }
+        renderCarsSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'souk') {
+        document.getElementById('locationIcon').textContent = '🧺';
+        document.getElementById('locationTitle').textContent = `الأسواق الشعبية والسلع المحلية — ${w.code} ${w.name}`;
+        document.getElementById('locationDesc').textContent =
+          'اقتنِ السلع المحلية الأصيلة مثل التمور وزيت الزيتون والحرف والتوابل، واستخدمها أو أعد بيعها في الأسواق.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🧺 صفقاتك: ${state.soukTradesCount || 0}</div>
+            <div class="text-slate-500">سوق ${w.code} ${w.name}</div>
+          `;
+        }
+        renderSoukSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'vacations') {
+        document.getElementById('locationIcon').textContent = '🏖️';
+        document.getElementById('locationTitle').textContent = 'العطل والرحلات الترفيهية بين الولايات';
+        document.getElementById('locationDesc').textContent =
+          'اختر رحلة ترفيهية بين البحر والواحات والجبال والتراث لتجديد طاقتك ومزاجك وتعزيز علاقاتك.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🏖️ رحلاتك: ${state.vacationsTaken || 0}</div>
+            <div class="text-slate-500">ولايات زرتها: ${state.visitedWilayas.length}</div>
+          `;
+        }
+        renderVacationsSection(contentContainer);
+        return;
+      }
+
+      if (state.currentLocation === 'decisions') {
+        document.getElementById('locationIcon').textContent = '📊';
+        document.getElementById('locationTitle').textContent = 'سجل القرارات والنتائج والترقيات';
+        document.getElementById('locationDesc').textContent =
+          'استعرض سجل قراراتك ونتائجها، وافتح ترقيات مهنية وتجارية تزيد دخلك وسمعتك.';
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div class="font-bold text-slate-800">🚀 ترقياتك: ${(state.upgrades || []).length} / ${CAREER_UPGRADES.length}</div>
+            <div class="text-slate-500">قرارات مسجلة: ${(state.decisionHistory || []).length}</div>
+          `;
+        }
+        renderDecisionsAndUpgradesSection(contentContainer);
+        return;
+      }
+
+      const loc = LOCATIONS[state.currentLocation] || LOCATIONS.home;
+      document.getElementById('locationIcon').textContent = loc.icon;
+      document.getElementById('locationTitle').textContent = `${loc.title} (${w.code} ${w.name})`;
+      document.getElementById('locationDesc').textContent = loc.desc;
+      if (metaBox) {
+        metaBox.innerHTML = `
+          <div class="font-bold text-slate-800">📍 ${w.code} ${w.name}</div>
+          <div class="text-slate-500">🌤️ ${w.weather}</div>
+        `;
+      }
+
+      const actionsGrid = document.createElement('div');
+      actionsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-3.5';
+
+      loc.actions.forEach((act) => {
+        const comp = getComputedAction(act);
+        const card = document.createElement('div');
+        card.className =
+          'rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-white hover:border-emerald-300 p-4 flex flex-col justify-between gap-3 transition shadow-2xs';
+
+        const hasEnoughMoney = !comp.cost || state.money >= comp.cost;
+        const hasEnoughEnergy = !act.minEnergy || state.energy >= act.minEnergy;
+        const hasRequiredItem = !act.requiresItem || (state.inventory[act.requiresItem] || 0) > 0;
+        const canDo = hasEnoughMoney && hasEnoughEnergy && hasRequiredItem;
+
+        let statusNote = '';
+        if (!hasEnoughMoney) statusNote = `ينقصك مال (${formatDZD(comp.cost)})`;
+        else if (!hasEnoughEnergy) statusNote = `يحتاج ${act.minEnergy}% طاقة`;
+        else if (!hasRequiredItem) statusNote = act.fallbackNote || 'ينقصك غرض مطلوب';
+
+        const extraBadges = [];
+        if (act.bonusIfItem && (state.inventory[act.bonusIfItem.item] || 0) > 0) {
+          extraBadges.push(`عدة العمل +${formatDZD(act.bonusIfItem.extraMoney)}`);
+        }
+        if (comp.carUsed) {
+          extraBadges.push(`بالسيارة (-${comp.carFuelUsed}% وقود${comp.carBonusMoney > 0 ? ` • +${formatDZD(comp.carBonusMoney)}` : ''})`);
+        }
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-extrabold text-sm sm:text-base text-slate-800">${comp.customTitle}</h4>
+              ${
+                comp.cost > 0
+                  ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 shrink-0">${formatDZD(comp.cost)}</span>`
+                  : `<span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 shrink-0">مجاني</span>`
+              }
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${act.desc}</p>
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <span class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-700 px-2 py-0.5 rounded-md">
+                ${formatEffectsBadges(comp.computedEffects)}
+              </span>
+              ${
+                extraBadges.length
+                  ? `<span class="text-[11px] font-bold bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-md">${extraBadges.join(' • ')}</span>`
+                  : ''
+              }
+              ${statusNote ? `<span class="text-[11px] font-bold bg-red-50 text-red-700 px-2 py-0.5 rounded-md">${statusNote}</span>` : ''}
+            </div>
+          </div>
+          <button
+            type="button"
+            data-action-id="${act.id}"
+            ${canDo ? '' : 'disabled'}
+            class="w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold transition ${
+              canDo
+                ? 'bg-dzGreen hover:bg-dzGreenLight active:scale-[0.99] text-white shadow-xs cursor-pointer'
+                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }"
+          >
+            ${canDo ? 'تنفيذ النشاط' : 'غير متاح حالياً'}
+          </button>
+        `;
+
+        const btn = card.querySelector('button');
+        btn.addEventListener('click', () => executeAction(act.id));
+        actionsGrid.appendChild(card);
+      });
+
+      contentContainer.appendChild(actionsGrid);
+    }
+
+    function renderRelationshipsAndSkills() {
+      const relBox = document.getElementById('relationshipsBox');
+      const skillsBox = document.getElementById('skillsBox');
+      const rel = state.character.relationships;
+      const sk = state.character.skills;
+
+      if (relBox) {
+        const rows = [
+          { label: '👨‍👩‍👧‍👦 العائلة', val: rel.family },
+          { label: '🫂 الأصدقاء', val: rel.friends },
+          { label: '💼 الزملاء', val: rel.colleagues },
+          { label: '🏘️ الجيران', val: rel.neighbors }
+        ];
+        relBox.innerHTML = rows
+          .map(
+            (r) => `
+            <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/70">
+              <div class="flex items-center justify-between font-bold text-slate-700 mb-1">
+                <span>${r.label}</span>
+                <span>${r.val}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full bg-dzGreen rounded-full" style="width:${r.val}%"></div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      if (skillsBox) {
+        skillsBox.innerHTML = `
+          <div class="bg-amber-50/70 border border-amber-200/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">💼 تجارة</div>
+            <div class="font-extrabold text-slate-900">${sk.business}%</div>
+          </div>
+          <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">🚗 قيادة</div>
+            <div class="font-extrabold text-slate-900">${sk.driving}%</div>
+          </div>
+          <div class="bg-sky-50/70 border border-sky-200/70 rounded-xl p-2">
+            <div class="text-[10px] text-slate-500 font-bold">🤝 تواصل</div>
+            <div class="font-extrabold text-slate-900">${sk.social}%</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAchievementsBox() {
+      const box = document.getElementById('achievementsBox');
+      if (!box) return;
+      box.innerHTML = ACHIEVEMENTS_CATALOG.map((ach) => {
+        const done = state.unlockedAchievements.includes(ach.id);
+        return `
+          <div class="rounded-xl p-2.5 border ${
+            done ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200/70 opacity-80'
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold ${done ? 'text-dzGreen' : 'text-slate-700'}">
+                ${done ? '🏅' : '🔒'} ${ach.title}
+              </span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                done ? 'bg-dzGreen text-white' : 'bg-slate-200 text-slate-600'
+              }">${done ? 'مفتوح' : 'هدف'}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 mt-0.5">${ach.desc}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const feed = document.getElementById('logFeed');
+      const countEl = document.getElementById('logCount');
+      countEl.textContent = `${state.logs.length} سجل`;
+      feed.innerHTML = '';
+
+      state.logs.forEach((item) => {
+        const div = document.createElement('div');
+        const accent =
+          item.type === 'success'
+            ? 'border-r-emerald-500 bg-emerald-50/40'
+            : item.type === 'info'
+            ? 'border-r-sky-500 bg-sky-50/40'
+            : 'border-r-slate-400 bg-slate-50';
+        div.className = `rounded-xl p-3 border border-slate-200/70 border-r-4 ${accent}`;
+        div.innerHTML = `
+          <div class="text-[11px] font-bold text-slate-500 mb-0.5">${item.time}</div>
+          <p class="text-xs text-slate-800 leading-relaxed font-semibold">${item.text}</p>
+        `;
+        feed.appendChild(div);
+      });
+    }
+
+    function renderEventModal() {
+      const modal = document.getElementById('eventModal');
+      if (!state.pendingEvent) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        return;
+      }
+
+      const badgeEl = document.getElementById('eventBadgeLabel');
+      if (badgeEl) {
+        badgeEl.innerHTML = state.pendingEvent.seasonal
+          ? '<span>🎉</span> حدث موسمي وموقف تفاعلي'
+          : '<span>🎲</span> حدث طارئ في اليوم';
+      }
+
+      document.getElementById('eventTag').textContent = state.pendingEvent.tag || 'حدث يومي';
+      document.getElementById('eventTitle').textContent = state.pendingEvent.title;
+      document.getElementById('eventDesc').textContent = state.pendingEvent.desc;
+
+      const choicesBox = document.getElementById('eventChoices');
+      choicesBox.innerHTML = '';
+
+      state.pendingEvent.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'w-full text-right p-3.5 rounded-2xl border-2 border-slate-200 hover:border-dzGreen hover:bg-emerald-50/60 transition flex flex-col gap-1';
+        btn.innerHTML = `
+          <span class="font-extrabold text-sm text-slate-800">${choice.label}</span>
+          <span class="text-[11px] font-semibold text-slate-500">${formatEffectsBadges(choice.effects)}</span>
+        `;
+        btn.addEventListener('click', () => resolveEventChoice(idx));
+        choicesBox.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderAvatarPicker() {
+      const box = document.getElementById('avatarChoices');
+      if (!box) return;
+      box.innerHTML = AVATAR_OPTIONS.map(
+        (av) => `
+          <button
+            type="button"
+            data-av="${av}"
+            class="w-9 h-9 rounded-xl border text-lg flex items-center justify-center transition ${
+              selectedFormAvatar === av ? 'border-dzGreen bg-emerald-50 scale-105' : 'border-slate-200 bg-white'
+            }"
+          >
+            ${av}
+          </button>
+        `
+      ).join('');
+      box.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedFormAvatar = btn.dataset.av;
+          renderAvatarPicker();
+        });
+      });
+    }
+
+    function openCharacterModal() {
+      const modal = document.getElementById('charModal');
+      if (!modal) return;
+
+      const c = state.character;
+      selectedFormAvatar = c.avatar;
+      document.getElementById('charNameInput').value = c.name || '';
+      document.getElementById('charNickInput').value = c.nickname || '';
+      document.getElementById('charAgeInput').value = c.age || 25;
+      document.getElementById('charTraitSelect').value = c.trait || 'entrepreneur';
+      document.getElementById('charBioInput').value = c.bio || '';
+
+      const presetsGrid = document.getElementById('charPresetsGrid');
+      presetsGrid.innerHTML = CHARACTER_PRESETS.map(
+        (p) => `
+          <button
+            type="button"
+            data-preset-id="${p.id}"
+            class="char-preset-btn text-right p-2.5 rounded-2xl border border-slate-200 hover:border-dzGreen hover:bg-emerald-50/60 transition"
+          >
+            <div class="font-extrabold text-xs text-slate-900">${p.avatar} ${p.name} «${p.nickname}»</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${p.occupation}</div>
+          </button>
+        `
+      ).join('');
+
+      presetsGrid.querySelectorAll('.char-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = CHARACTER_PRESETS.find((x) => x.id === btn.dataset.presetId);
+          if (!p) return;
+          selectedFormAvatar = p.avatar;
+          document.getElementById('charNameInput').value = p.name;
+          document.getElementById('charNickInput').value = p.nickname;
+          document.getElementById('charAgeInput').value = p.age;
+          document.getElementById('charTraitSelect').value = p.trait;
+          document.getElementById('charBioInput').value = p.bio;
+          renderAvatarPicker();
+        });
+      });
+
+      renderAvatarPicker();
+
+      const diaryBox = document.getElementById('charDiaryList');
+      diaryBox.innerHTML = (c.diary || [])
+        .map((line) => `<div class="bg-white rounded-lg px-2.5 py-1.5 border border-amber-200/60">${line}</div>`)
+        .join('');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderAll() {
+      evaluateAchievements();
+      renderCharacterSummary();
+      renderStats();
+      renderTimeHeader();
+      renderActiveCarWidget();
+      renderLocationAndActions();
+      renderInventory();
+      renderRelationshipsAndSkills();
+      renderAchievementsBox();
+      renderLogs();
+      renderEventModal();
+    }
+
+    function bindUIEvents() {
+      document.querySelectorAll('.loc-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.currentLocation = tab.dataset.loc;
+          saveState();
+          renderLocationAndActions();
+        });
+      });
+
+      const quickCarsBtn = document.getElementById('quickGoCarsBtn');
+      if (quickCarsBtn) {
+        quickCarsBtn.addEventListener('click', () => {
+          state.currentLocation = 'cars';
+          saveState();
+          renderLocationAndActions();
+        });
+      }
+
+      document.getElementById('advancePeriodBtn').addEventListener('click', () => {
+        advancePeriod(false);
+        addLog('مرّ بعض الوقت وانتقلت إلى الفترة التالية من يومك.', 'normal');
+        saveState();
+        renderAll();
+        showBanner(`أصبحت الآن في: ${currentTimeLabel()}`, 'info');
+      });
+
+      const charModal = document.getElementById('charModal');
+      document.getElementById('openCharModalBtn').addEventListener('click', openCharacterModal);
+      document.getElementById('editHeroInlineBtn').addEventListener('click', openCharacterModal);
+      document.getElementById('closeCharModalBtn').addEventListener('click', () => {
+        charModal.classList.add('hidden');
+        charModal.classList.remove('flex');
+      });
+      document.getElementById('cancelCharModalBtn').addEventListener('click', () => {
+        charModal.classList.add('hidden');
+        charModal.classList.remove('flex');
+      });
+
+      document.getElementById('charForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameVal = document.getElementById('charNameInput').value.trim() || 'أمين';
+        const nickVal = document.getElementById('charNickInput').value.trim();
+        const ageVal = Math.max(18, Math.min(75, parseInt(document.getElementById('charAgeInput').value, 10) || 26));
+        const traitVal = document.getElementById('charTraitSelect').value || 'entrepreneur';
+        const bioVal = document.getElementById('charBioInput').value.trim();
+
+        state.character.name = nameVal;
+        state.character.nickname = nickVal;
+        state.character.age = ageVal;
+        state.character.avatar = selectedFormAvatar || '🧑🏽‍💼';
+        state.character.trait = traitVal;
+        if (bioVal) state.character.bio = bioVal;
+
+        addLog(`تم تحديث ملف الشخصية الرئيسية: ${state.character.name} (${state.character.age} سنة).`, 'info');
+        saveState();
+        charModal.classList.add('hidden');
+        charModal.classList.remove('flex');
+        renderAll();
+        showBanner('تم حفظ بيانات الشخصية الرئيسية بنجاح!', 'success');
+      });
+
+      const gistModal = document.getElementById('gistModal');
+      const codeArea = document.getElementById('sourceCodeArea');
+      const copyStatus = document.getElementById('copyStatus');
+
+      document.getElementById('openGistBtn').addEventListener('click', () => {
+        codeArea.value = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        copyStatus.textContent = '';
+        gistModal.classList.remove('hidden');
+        gistModal.classList.add('flex');
+      });
+
+      document.getElementById('closeGistBtn').addEventListener('click', () => {
+        gistModal.classList.add('hidden');
+        gistModal.classList.remove('flex');
+      });
+
+      document.getElementById('copySourceBtn').addEventListener('click', () => {
+        try {
+          codeArea.focus();
+          codeArea.select();
+          const copied = document.execCommand('copy');
+          if (copied) {
+            copyStatus.textContent = '✓ تم نسخ الكود بالكامل! الصقه في Gist باسم index.html';
+          } else {
+            copyStatus.textContent = 'حدد النص يدوياً ثم انسخه (Ctrl+C / Cmd+C).';
+          }
+        } catch (err) {
+          copyStatus.textContent = 'حدد النص داخل المربع وانسخه مباشرة.';
+        }
+      });
+
+      const resetModal = document.getElementById('resetModal');
+      document.getElementById('resetGameBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = createInitialState();
+        selectedFormAvatar = state.character.avatar;
+        saveState();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        renderAll();
+        showBanner('تم بدء حياة جديدة في الجزائر!', 'info');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindUIEvents();
+      renderAll();
+    });
+  </script>
+
+<script async="" src="/.netlify/scripts/hud?variant=owner-private" data-nf-variant="owner-private" data-netlify-site-id="8264e946-5541-458e-b520-a7ac74c237e2" data-app-host="app.netlify.com"></script>
+</body></html>
