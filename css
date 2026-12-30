@@ -1,0 +1,74 @@
+body {
+  margin: 0;
+  overflow: hidden;
+  font-family: "Tajawal", Arial, sans-serif;
+  background: #111;
+  color: #fff;
+  direction: rtl;
+}
+
+canvas {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,.85)),
+              url("city.jpg") center / cover;
+}
+
+#menu h1 {
+  font-size: 64px;
+  text-shadow: 0 4px 20px #000;
+}
+
+#playBtn {
+  padding: 14px 48px;
+  font-size: 24px;
+  color: #fff;
+  background: #1f9d55;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .2s, background .2s;
+}
+
+#playBtn:hover {
+  background: #28c76f;
+  transform: scale(1.08);
+}
+
+#hud {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.hud-box {
+  padding: 8px 16px;
+  background: rgba(0,0,0,.55);
+  border-radius: 10px;
+  backdrop-filter: blur(4px);
+  font-size: 18px;
+}
+
+#speed {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  font-size: 40px;
+  font-weight: bold;
+  text-shadow: 0 2px 8px #000;
+}
